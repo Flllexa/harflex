@@ -28,27 +28,27 @@ colors:
   stage-prs: "#5fe0a0"
 typography:
   headline:
-    fontFamily: "Geist Variable, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontFamily: "'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
     fontSize: "22px"
     fontWeight: 600
     lineHeight: "28px"
   title:
-    fontFamily: "Geist Variable, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontFamily: "'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
     fontSize: "17px"
     fontWeight: 600
     lineHeight: "24px"
   body:
-    fontFamily: "Geist Variable, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontFamily: "'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
     fontSize: "14px"
     fontWeight: 400
     lineHeight: "20px"
   label:
-    fontFamily: "Geist Variable, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontFamily: "'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
     fontSize: "13px"
     fontWeight: 500
     lineHeight: "20px"
   mono:
-    fontFamily: "Geist Mono Variable, ui-monospace, SFMono-Regular, Consolas, monospace"
+    fontFamily: "'Geist Mono Variable', ui-monospace, SFMono-Regular, Consolas, monospace"
     fontSize: "13px"
     fontWeight: 400
     lineHeight: "20px"

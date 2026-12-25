@@ -4,11 +4,12 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
+// The rules live in one stylesheet per part of the app; the gates look at all of them.
+const styles = ['global', 'controls', 'shell', 'pages'].map(name => read('frontend/src/styles/' + name + '.css')).join('\n')
 test('design scan uses actual CSS tokens and portable component snippets', () => {
   const design = read('DESIGN.md')
   const sidecar = JSON.parse(read('.impeccable/design.json'))
   const css = read('frontend/src/styles/tokens.css')
-  const globalCSS = read('frontend/src/styles/global.css')
   assert.ok(!design.includes('<!-- SEED:'))
   assert.equal(sidecar.schemaVersion, 2)
   assert.deepEqual([...design.matchAll(/^## (.+)$/gm)].map(m => m[1]), [
@@ -31,8 +32,8 @@ test('design scan uses actual CSS tokens and portable component snippets', () =>
   }
   assert.ok(design.includes(sidecar.narrative.northStar))
   for (const rule of sidecar.narrative.rules) assert.ok(design.includes('**' + rule.name + '.** ' + rule.body))
-  for (const breakpoint of sidecar.extensions.breakpoints) assert.ok(globalCSS.includes('(min-width: ' + breakpoint.value + ')'))
-  for (const shadow of sidecar.extensions.shadows) assert.ok(globalCSS.includes(shadow.value))
+  for (const breakpoint of sidecar.extensions.breakpoints) assert.ok(styles.includes('(min-width: ' + breakpoint.value + ')'))
+  for (const shadow of sidecar.extensions.shadows) assert.ok(styles.includes(shadow.value))
   for (const match of css.matchAll(/--font-(?:sans|mono): ([^;]+);/g)) assert.ok(design.includes('fontFamily: "' + match[1] + '"'))
   const componentTokens = design.split('\ncomponents:\n')[1].split('\n---')[0]
   const allowed = ['backgroundColor', 'textColor', 'typography', 'rounded', 'padding', 'size', 'height', 'width']
@@ -88,14 +89,14 @@ const property = (source, name) => {
 
 test('sidecar input focus matches the implemented offset', () => {
   const input = JSON.parse(read('.impeccable/design.json')).components.find(component => component.refersTo === 'input')
-  const nativeFocus = declarations(read('frontend/src/styles/global.css'), 'input:focus-visible, textarea:focus-visible')
+  const nativeFocus = declarations(styles, 'input:focus-visible, textarea:focus-visible')
   assert.equal(property(declarations(input.css, '.ds-input:focus-visible'), 'outline-offset'), property(nativeFocus, 'outline-offset'))
 })
 
 test('sidecar navigation retains selected colors on hover', () => {
   const nav = JSON.parse(read('.impeccable/design.json')).components.find(component => component.refersTo === 'nav-current')
   assert.match(nav.html, /aria-current="page"/)
-  const nativeSelected = declarations(read('frontend/src/styles/global.css'), '.nav-item[aria-current]')
+  const nativeSelected = declarations(styles, '.pane-link[aria-current]')
   const selectedHover = declarations(nav.css, '.ds-nav[aria-current]:hover')
   for (const name of ['background', 'color']) {
     const normalize = value => value.replace(/,[^)]*/g, '')
