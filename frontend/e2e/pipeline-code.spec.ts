@@ -1,4 +1,5 @@
 import { expect, test } from './locale'
+import { destinationControl, goTo } from './navigation'
 import { checkboxSentence, stretchedChecks } from './targets'
 
 for (const width of [320, 768, 900, 1024, 1440]) {
@@ -7,8 +8,7 @@ for (const width of [320, 768, 900, 1024, 1440]) {
     await page.goto('/e2e/fixture.html?scenario=pipeline-code')
     await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
     await page.getByRole('button', { name: 'Abrir projeto' }).click()
-    if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Pipelines' }).click()
+    await goTo(page, 'Pipelines')
     await expect(page.getByRole('navigation', { name: 'SDD Pipeline' }).locator('[aria-current="step"]')).toContainText('Code')
     await expect(page.getByRole('combobox', { name: 'Modelo da fase Code' })).toHaveValue('Modelo API')
     const executeCoder = page.getByRole('button', { name: 'Executar Coder' })
@@ -22,8 +22,7 @@ for (const width of [320, 768, 900, 1024, 1440]) {
     await page.screenshot({ path: info.outputPath(`code-${width}.png`), fullPage: true })
     await executeCoder.click()
     await expect(page.getByLabel('Mensagem')).toBeVisible()
-    if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-    await expect(page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Conversas' })).toHaveAttribute('aria-current', 'page')
+    await expect(destinationControl(page, 'Conversas')).toHaveAttribute('aria-current', 'page')
     if (width < 768) await page.keyboard.press('Escape')
     await expect(page.getByRole('group', { name: 'Aprovação necessária' })).toBeVisible()
     await page.getByRole('tab', { name: 'Artefatos' }).click()
@@ -40,8 +39,7 @@ for (const width of [320, 768, 1440]) {
     await page.goto('/e2e/fixture.html?scenario=pipeline-code-cli')
     await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
     await page.getByRole('button', { name: 'Abrir projeto' }).click()
-    if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Pipelines' }).click()
+    await goTo(page, 'Pipelines')
     await page.getByTestId('picker-pipeline-backend').getByRole('button').click()
     await page.getByRole('option', { name: 'Local API' }).click()
     const confirm = page.getByRole('checkbox', { name: /Confirmo copiar estes arquivos/i })
@@ -68,7 +66,7 @@ test('requires an API override and copy confirmation before Code in a non-Git fo
   await page.goto('/e2e/fixture.html?scenario=pipeline-code-cli')
   await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
   await page.getByRole('button', { name: 'Abrir projeto' }).click()
-  await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Pipelines' }).click()
+  await goTo(page, 'Pipelines')
 
   await expect(page.getByText(/Codex CLI pode ler arquivos fora do projeto/i)).toBeVisible()
   const backendPicker = page.getByTestId('picker-pipeline-backend')
@@ -90,7 +88,7 @@ for (const stage of ['code', 'eval'] as const) {
     await page.goto(`/e2e/fixture.html?scenario=pipeline-code-no-api&stage=${stage}`)
     await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
     await page.getByRole('button', { name: 'Abrir projeto' }).click()
-    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Pipelines' }).click()
+    await goTo(page, 'Pipelines')
 
     const recovery = page.getByRole('alert').filter({ hasText: 'Code e QA precisam de um provedor API' })
     await expect(recovery).toContainText('O Codex CLI pode ler arquivos fora do projeto')
@@ -98,7 +96,7 @@ for (const stage of ['code', 'eval'] as const) {
     await expect(page.getByRole('combobox', { name: `Modelo da fase ${stage === 'code' ? 'Code' : 'QA'}` })).toHaveCount(0)
     await expect(page.getByRole('button', { name: stage === 'code' ? 'Executar Coder' : 'Executar Evaluator' })).toHaveCount(0)
     await page.getByRole('button', { name: 'Configurar provedor API' }).click()
-    await expect(page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Configurações' })).toHaveAttribute('aria-current', 'page')
+    await expect(destinationControl(page, 'Configurações')).toHaveAttribute('aria-current', 'page')
   })
 }
 
@@ -107,7 +105,7 @@ test('recovers a terminal legacy pipeline through fresh Code and Eval decisions'
   await page.goto('/e2e/fixture.html?scenario=pipeline-code-legacy')
   await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
   await page.getByRole('button', { name: 'Abrir projeto' }).click()
-  await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Pipelines' }).click()
+  await goTo(page, 'Pipelines')
 
   const recovery = page.getByRole('region', { name: 'Recuperar revisão de Code' })
   await expect(recovery).toBeVisible()
@@ -128,12 +126,10 @@ for (const width of [320, 768, 900, 1024, 1440]) {
     await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
     await page.getByRole('button', { name: 'Abrir projeto' }).click()
     const openPipelines = async () => {
-      if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-      await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Pipelines' }).click()
+      await goTo(page, 'Pipelines')
     }
     const openConversations = async () => {
-      if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-      await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Conversas' }).click()
+      await goTo(page, 'Conversas')
     }
     await openPipelines()
     const executeCoder = page.getByRole('button', { name: 'Executar Coder' })
@@ -255,7 +251,7 @@ test('says what the Code needs when it is verified before its last run ended wel
   await page.goto('/e2e/fixture.html?scenario=pipeline-code')
   await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
   await page.getByRole('button', { name: 'Abrir projeto' }).click()
-  await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Pipelines' }).click()
+  await goTo(page, 'Pipelines')
   await page.getByRole('button', { name: 'Verificar código' }).click()
   await expect(page.getByText(/O Code ainda não tem uma execução concluída com mudanças nos arquivos/)).toBeVisible()
   await expect(page.getByText('Salve a evidência exigida antes de avançar.')).toHaveCount(0)
@@ -266,10 +262,10 @@ test('the pull request stage can be skipped without opening anything', async ({ 
   await page.goto('/e2e/fixture.html?scenario=pipeline-code&stage=eval')
   await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
   await page.getByRole('button', { name: 'Abrir projeto' }).click()
-  await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Pipelines' }).click()
+  await goTo(page, 'Pipelines')
   await page.getByRole('button', { name: 'Executar Evaluator' }).click()
   await expect(page.getByText(/"passed":true/)).toBeVisible()
-  await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Pipelines' }).click()
+  await goTo(page, 'Pipelines')
   await page.getByRole('button', { name: 'Registrar avaliação' }).click()
   await page.getByRole('button', { name: 'Aprovar QA e seguir para os PRs' }).click()
   const prs = page.getByRole('region', { name: 'Abrir pull requests' })

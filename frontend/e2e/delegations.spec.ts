@@ -1,13 +1,12 @@
 import { expect, test, type Page } from './locale'
+import { goTo } from './navigation'
 
 async function openAgents(page: Page, width: number) {
-  if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-  await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Agentes' }).click()
+  await goTo(page, 'Agentes')
 }
 
 async function openConversation(page: Page, width: number) {
-  if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-  await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Conversas' }).click()
+  await goTo(page, 'Conversas')
 }
 
 for (const width of [320, 768, 900, 1440]) {
@@ -16,7 +15,7 @@ for (const width of [320, 768, 900, 1440]) {
     await page.goto('/e2e/fixture.html?scenario=delegations')
     await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
     await page.getByRole('button', { name: 'Abrir projeto' }).click()
-    await page.getByRole('button', { name: 'Abrir histórico' }).first().click()
+    await page.getByRole('button', { name: 'Abrir histórico', exact: true }).first().click()
     await openAgents(page, width)
     await expect(page.getByRole('heading', { name: 'Delegações da sessão' })).toBeVisible()
     await expect(page.getByText('Em execução', { exact: true })).toBeVisible()
@@ -46,14 +45,14 @@ test('recovers the parent link and cancellation readback after reloading', async
   await page.goto('/e2e/fixture.html?scenario=delegations')
   await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
   await page.getByRole('button', { name: 'Abrir projeto' }).click()
-  await page.getByRole('button', { name: 'Abrir histórico' }).nth(1).click()
+  await page.getByRole('button', { name: 'Abrir histórico', exact: true }).nth(1).click()
   await openAgents(page, 900)
   await page.getByRole('button', { name: 'Cancelar subagente child-ru' }).click()
   await expect(page.getByText('Cancelado')).toBeVisible()
   await page.reload()
   await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
   await page.getByRole('button', { name: 'Abrir projeto' }).click()
-  await page.getByRole('button', { name: 'Abrir histórico' }).nth(1).click()
+  await page.getByRole('button', { name: 'Abrir histórico', exact: true }).nth(1).click()
   await openAgents(page, 900)
   await expect(page.getByRole('button', { name: 'Voltar para sessão pai' })).toBeVisible()
   await expect(page.getByText('Cancelado')).toBeVisible()
@@ -68,7 +67,7 @@ for (const width of [320, 1440]) {
     await page.reload()
     await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
     await page.getByRole('button', { name: 'Abrir projeto' }).click()
-    await page.getByRole('button', { name: 'Abrir histórico' }).click()
+    await page.getByRole('button', { name: 'Abrir histórico', exact: true }).click()
     await page.getByRole('button', { name: 'Preparar tarefa delegada' }).click()
     await expect(page.getByLabel('Mensagem')).toHaveValue('Revisar a SPEC recuperada')
     await expect(page.getByRole('status').last()).toContainText('Pronto')

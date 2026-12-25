@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './locale'
+import { goTo } from './navigation'
 import { undersizedTargets } from './targets'
 
 const root = '/synthetic/workspace/api-faturas'
@@ -12,14 +13,9 @@ async function openProject(page: Page, width: number, path = root, query = '') {
   await expect(page.getByRole('heading', { level: 1, name: path.split('/').pop()! })).toBeVisible()
 }
 
-async function goTo(page: Page, width: number, destination: string) {
-  if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-  await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: destination }).click()
-}
-
 async function openWorktrees(page: Page, width: number, path = root, query = '') {
   await openProject(page, width, path, query)
-  await goTo(page, width, 'Worktrees')
+  await goTo(page, 'Worktrees')
   await expect(page.getByRole('heading', { level: 2, name: 'Worktrees' })).toBeVisible()
   await expect(page.getByText('feature/exportacao', { exact: true })).toBeVisible()
 }
@@ -153,7 +149,7 @@ for (const width of [320, 1440]) {
     expect(await undersizedTargets(page)).toEqual([])
     await page.screenshot({ path: info.outputPath(`worktree-saved-${width}.png`), fullPage: true })
 
-    await goTo(page, width, 'Worktrees')
+    await goTo(page, 'Worktrees')
     await expect(page.getByRole('heading', { level: 2, name: 'Worktrees' })).toBeVisible()
     await expect(row(page, 'feature/relatorios')).toHaveCount(0)
     await expect(row(page, 'feature/exportacao')).toHaveCount(1)
@@ -194,7 +190,7 @@ test('says so when no AI provider is available', async ({ page }) => {
 })
 
 for (const width of [320, 768, 1440]) {
-  test(`the task header carries the worktree control on every destination at ${width}px`, async ({ page }, info) => {
+  test(`the task header carries the worktree control where the files are at stake at ${width}px`, async ({ page }, info) => {
     await openProject(page, width, relatorios)
     const region = page.getByRole('region', { name: 'Worktree da tarefa' })
     await expect(region).toBeVisible()
@@ -207,10 +203,14 @@ for (const width of [320, 768, 1440]) {
     expect(await undersizedTargets(page)).toEqual([])
     await page.screenshot({ path: info.outputPath(`worktree-bar-${width}.png`) })
 
-    // The same control follows the user to another destination.
-    await goTo(page, width, 'Logs')
-    await expect(page.getByRole('heading', { name: 'Logs e auditoria' })).toBeVisible()
+    // The same control follows the user wherever the project's files are at stake; the other pages keep to their subject.
+    await goTo(page, 'Repositórios')
+    await expect(page.getByRole('heading', { name: 'Repositório Git' })).toBeVisible()
     await expect(page.getByRole('region', { name: 'Worktree da tarefa' })).toBeVisible()
+    await goTo(page, 'Logs')
+    await expect(page.getByRole('heading', { name: 'Logs e auditoria' })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Worktree da tarefa' })).toHaveCount(0)
+    await goTo(page, 'Projetos')
 
     await region.getByRole('button', { name: 'Gerenciar worktrees' }).click()
     await expect(page.getByRole('heading', { level: 2, name: 'Worktrees' })).toBeVisible()

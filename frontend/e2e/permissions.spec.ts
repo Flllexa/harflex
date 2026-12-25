@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './locale'
+import { goTo } from './navigation'
 import { undersizedTargets } from './targets'
 
 async function openConversation(page: Page, width: number) {
@@ -58,7 +59,7 @@ test('settings offers the same full access choice behind the same confirmation',
   await page.goto('/e2e/fixture.html?scenario=settings')
   await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
   await page.getByRole('button', { name: 'Abrir projeto' }).click()
-  await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Configurações' }).click()
+  await goTo(page, 'Configurações')
   const full = page.getByRole('radio', { name: /Acesso total/ })
   await expect(full).not.toBeChecked()
   await full.click()

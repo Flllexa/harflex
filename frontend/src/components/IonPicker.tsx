@@ -63,6 +63,12 @@ export function IonPicker({ id, label, value, onChange, options, required = fals
     setInputText(text)
     if (text === '' && value !== '' && options.some(option => option.value === '')) { lastLocalValue.current = ''; onChange('') }
   }
+  /** Half hidden by an edge, a field scrolls into view as it takes the focus, and a scroll closes the list: it opens again once still. */
+  const reopenOnceSettled = (field: Element) => {
+    const area = field.closest('.work-area, .dialog')?.getBoundingClientRect(), box = field.getBoundingClientRect()
+    if (disabled || !area || (box.top >= area.top && box.bottom <= area.bottom)) return
+    requestAnimationFrame(() => requestAnimationFrame(() => setOpenRequestRevision(revision => revision + 1)))
+  }
   const list = <ListBox className="ion-picker-list" items={items} renderEmptyState={() => <span className="ion-picker-empty">{t('Nenhuma opção encontrada.')}</span>}>
     {item => <ListBoxItem id={item.id} textValue={item.label} isDisabled={item.disabled} className="ion-picker-option"><span title={item.label}>{item.label}</span></ListBoxItem>}
   </ListBox>
@@ -80,7 +86,7 @@ export function IonPicker({ id, label, value, onChange, options, required = fals
           <OpenComboBoxAfterInput revision={openRequestRevision} />
           <Label className={`ion-picker-label${compact ? ' visually-hidden' : ''}`}>{label}</Label>
           {/* A click or the arrow opens every option; typing filters, and replaces the chosen name instead of adding to it. */}
-          <Group className="ion-picker-group"><Input ref={inputRef} className="ion-picker-input" placeholder={placeholder} title={current?.label} onPointerDown={() => state?.open(null, 'manual')}
+          <Group className="ion-picker-group" onPointerDownCapture={event => reopenOnceSettled(event.currentTarget)}><Input ref={inputRef} className="ion-picker-input" placeholder={placeholder} title={current?.label} onPointerDown={() => state?.open(null, 'manual')}
             onPointerUp={event => { if (current && event.currentTarget.value === current.label) event.currentTarget.select() }}
             onFocus={event => { if (current && event.currentTarget.value === current.label) event.currentTarget.select() }} onKeyDown={event => {
             if (event.key === 'ArrowDown') state?.open(null, 'manual')

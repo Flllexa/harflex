@@ -54,7 +54,6 @@ h2 { font-size: 14px; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .update-icon { animation: none; } }
 .update-failure-actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
 .update-failure { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; width: 240px; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-3); --field: var(--canvas); border-radius: var(--radius-panel); background: var(--surface-1); color: var(--paper); font-size: 13px; box-shadow: 0 8px 24px var(--shadow); }
-.work-area, .work-area :is(button, input, textarea, select, [tabindex]), .stage-activity-pane { scroll-margin-block-start: calc(var(--shell-header-size, 150px) + var(--space-3)); }
 /* A segmented control as tall as the icon buttons beside it: a recessed track and a raised thumb that slides to the
    chosen mode. The options split the track evenly, so the thumb moves by its own width. */
 /* Compact for a mouse; a finger needs the full target. */
@@ -273,12 +272,12 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: var
 .audit-trigger { align-self: flex-start; }
 .field, .form-grid label { display: flex; flex-direction: column; gap: var(--space-1); font-size: 13px; color: var(--muted); }
 .backend-list { display: flex; flex-direction: column; gap: var(--space-2); border: 0; padding: 0; margin: 0; }
-.backend-option { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); min-height: 48px; padding: 0 var(--space-4); border: 1px solid transparent; background: var(--surface-1); border-radius: var(--radius-control); cursor: pointer; }
+.backend-option { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0 var(--space-3); min-height: 48px; padding: var(--space-2) var(--space-4); border: 1px solid transparent; background: var(--surface-1); border-radius: var(--radius-control); cursor: pointer; }
 .backend-option:has(input:checked) { border-color: transparent; background: var(--surface-2); }
 .backend-option.is-unavailable { cursor: not-allowed; opacity: .6; }
 .backend-option input { width: auto; min-height: 0; accent-color: var(--mint); }
 .backend-kind { margin-left: auto; font-size: 12px; white-space: nowrap; }
-.backend-note { flex-basis: 100%; padding: 0 0 var(--space-2) 28px; font-size: 12px; }
+.backend-note { flex-basis: 100%; padding: 0 0 0 28px; font-size: 12px; line-height: 18px; }
 .setup-actions, .dialog-actions, .approval-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
 .form-error { color: var(--danger); font-size: 13px; }
 .form-success { color: var(--mint); font-size: 13px; }
@@ -537,6 +536,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: var
 .pipeline-detail { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
 .pipeline-create { display: flex; flex-direction: column; gap: 14px; padding: var(--space-5); --field: var(--canvas); border-radius: 22px; background: var(--surface-1); }
 .pipeline-create-heading { display: flex; align-items: center; gap: var(--space-3); }
+.pipeline-create > .primary-button { align-self: flex-end; }
 .pipeline-create textarea { min-height: 112px; padding: var(--space-4); border-radius: 16px; font-size: 15px; line-height: 22px; resize: vertical; }
 .pipeline-works ul { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .pipeline-works h3 { margin: 0 0 var(--space-3); font-size: 17px; font-weight: 600; }
@@ -547,10 +547,13 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: var
 .pipeline-works-seals { display: flex; gap: 4px; }
 .pipeline-works time { font-size: 13px; }
 .pipeline-phases-link { width: 100%; }
-.pipelines-page.is-phases .phase-executors { padding: 0; background: transparent; }
-.pipelines-page.is-phases .phase-executors > summary { pointer-events: none; list-style: none; padding: 0; font-size: 22px; line-height: 28px; font-weight: 600; }
-.pipelines-page.is-phases .phase-executors > summary::before, .pipelines-page.is-phases .phase-executors > summary svg { display: none; }
-.pipelines-page.is-phases .phase-executors > summary strong { font-weight: 600; letter-spacing: -.01em; }
-.pipelines-page.is-phases .phase-executors > summary .muted { font-weight: 400; font-size: 13px; letter-spacing: 0; }
 @media (max-width: 767px) { .pipeline-works li { grid-template-columns: minmax(0, 1fr) auto; } .pipeline-works-seals { grid-row: 2; } .pipeline-works time { grid-row: 2; text-align: right; } }
 @media (min-width: 1024px) { .is-work .pipeline-work-selector { display: none; } }
+.phase-executors.is-page { padding: 0; background: transparent; }
+.phase-executors-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-3); }
+.phase-executors-heading h2 { font-size: 22px; line-height: 28px; letter-spacing: -.01em; }
+.phase-executors.is-page .phase-executors-intro { margin-bottom: var(--space-4); font-size: 14px; line-height: 21px; }
+.is-page .phase-row { padding: var(--space-4) 0; }
+.is-page .phase-row-heading { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 0 14px; align-items: center; }
+.is-page .phase-row-heading > .stage-seal { grid-row: 1 / 3; }
+.is-page .phase-row-heading strong { font-size: 15px; line-height: 22px; font-weight: 600; }

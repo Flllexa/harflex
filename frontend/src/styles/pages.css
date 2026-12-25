@@ -279,6 +279,15 @@ h3 + p.muted { margin-top: 2px; font-size: 13px; line-height: 20px; }
 .logs-table td { padding-block: 6px; }
 .logs-table :is(th, td):nth-child(4) { text-align: right; }
 .logs-table :is(th, td):last-child { width: 88px; text-align: right; }
+@container work (max-width: 639px) {
+  .logs-table { min-width: 0; }
+  .logs-table thead { display: none; }
+  .logs-table tbody, .logs-table tr, .logs-table td { display: block; width: 100%; }
+  .logs-table tr { padding: var(--space-3) 0; border-bottom: 1px solid var(--hairline); }
+  .logs-table td:nth-child(n) { display: grid; grid-template-columns: 80px minmax(0, 1fr); align-items: center; justify-items: start; gap: var(--space-2); width: 100%; padding: 2px 0; border: 0; text-align: left; }
+  .logs-table td::before { content: attr(data-label); color: var(--muted); font-family: var(--font-sans); font-size: 13px; }
+  .logs-count { margin-left: 0; }
+}
 .logs-more { align-self: center; }
 
 /* Vault */

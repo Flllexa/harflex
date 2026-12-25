@@ -1,7 +1,7 @@
 /* Buttons, fields, chips and the other pieces every page is built from.
    Neutral white creates, opens and sends; mint only moves the work to its next stage; gray is any other action. */
 .touch-target { min-height: var(--control); min-width: var(--control); }
-@media (min-width: 768px) and (hover: hover) and (pointer: fine) { :root { --control: 36px; } }
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) { :root { --control: 36px; --control-inner: 32px; } }
 
 .primary-button, .advance-button, .secondary-button, .danger-button, .text-button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); font-weight: 500; line-height: 20px; transition: background-color 160ms ease, color 160ms ease, filter 160ms ease; }
 :is(.primary-button, .advance-button, .secondary-button, .danger-button, .text-button) svg { width: 17px; height: 17px; }
@@ -24,7 +24,7 @@
 
 /* A choice between a few views: a track, and the chosen one raised. */
 .segmented, .workspace-tabs, .chats-filter-track { display: inline-flex; align-self: flex-start; gap: 2px; max-width: 100%; padding: 3px; overflow-x: auto; border-radius: var(--radius-pill); background: var(--surface-1); scrollbar-width: none; }
-.segment, .workspace-tab { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: calc(var(--control) - 6px); min-width: 0; padding: 0 14px; border-radius: var(--radius-pill); color: var(--text-2); font-size: 13px; font-weight: 500; white-space: nowrap; transition: background-color 160ms ease, color 160ms ease; }
+.segment, .workspace-tab { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: var(--control-inner); min-width: 0; padding: 0 14px; border-radius: var(--radius-pill); color: var(--text-2); font-size: 13px; font-weight: 500; white-space: nowrap; transition: background-color 160ms ease, color 160ms ease; }
 .segment:hover, .workspace-tab:hover { color: var(--paper); }
 .segment[aria-pressed=true], .segment[aria-selected=true], .workspace-tab[aria-selected=true] { background: var(--surface-2); color: var(--paper); font-weight: 600; }
 
@@ -33,7 +33,7 @@
 .status-chip.status-unavailable { background: var(--soft-amber); color: var(--amber); }
 .status-chip.status-failed { background: var(--soft-danger); color: var(--danger); }
 .is-waiting { color: var(--amber) !important; }
-.chip-button { min-height: calc(var(--control) - 6px); padding: 0 14px; border-radius: var(--radius-pill); background: var(--surface-1); color: var(--text-2); font-size: 13px; font-weight: 500; }
+.chip-button { min-height: var(--control-inner); padding: 0 14px; border-radius: var(--radius-pill); background: var(--surface-1); color: var(--text-2); font-size: 13px; font-weight: 500; }
 .chip-button:hover { color: var(--paper); }
 .chip-button[aria-pressed=true] { background: var(--surface-2); color: var(--paper); font-weight: 600; }
 

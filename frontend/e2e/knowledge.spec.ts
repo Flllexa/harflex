@@ -1,4 +1,5 @@
 import { expect, test } from './locale'
+import { goTo } from './navigation'
 
 for (const width of [320, 768, 900, 1024, 1440]) {
   test(`local knowledge import, search and provenance work at ${width}px`, async ({ page }, info) => {
@@ -6,8 +7,7 @@ for (const width of [320, 768, 900, 1024, 1440]) {
     await page.goto('/e2e/fixture.html?scenario=knowledge')
     await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
     await page.getByRole('button', { name: 'Abrir projeto' }).click()
-    if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Conhecimento' }).click()
+    await goTo(page, 'Conhecimento')
     await expect(page.getByRole('heading', { name: 'Conhecimento local' })).toBeVisible()
     await expect(page.getByText('Nenhum documento indexado')).toBeVisible()
     await page.getByLabel('Arquivo do projeto').fill('docs/arquitetura.md')
@@ -46,8 +46,7 @@ for (const width of [320, 768, 900, 1024, 1440]) {
     await page.reload()
     await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
     await page.getByRole('button', { name: 'Abrir projeto' }).click()
-    if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Conhecimento' }).click()
+    await goTo(page, 'Conhecimento')
     await expect(page.getByRole('listitem', { name: 'Documento docs/arquitetura.md' })).toBeVisible()
     await expect(page.getByText('1 de 1 trechos com vetores')).toBeVisible()
     await page.getByRole('button', { name: 'Remover docs/arquitetura.md do índice' }).click()

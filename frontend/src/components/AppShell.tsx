@@ -50,6 +50,7 @@ export function AppShell({ initialActivityOpen, workState = 'empty', backend, re
   const lastInSpace = useRef(new Map<SpaceName, Destination>())
   const [pipelinesView, setPipelinesView] = useState<PipelinesView>('work')
   const [pipelinesCommand, setPipelinesCommand] = useState<{ id: number; kind: 'refresh' }>()
+  const [projectsRevision, setProjectsRevision] = useState(0)
   const [newWorkRequest, setNewWorkRequest] = useState(0)
   const [newWorkAsChat, setNewWorkAsChat] = useState(false)
   const [activityEvents, setActivityEvents] = useState<AgentEvent[]>([])
@@ -81,7 +82,25 @@ export function AppShell({ initialActivityOpen, workState = 'empty', backend, re
   const background = useRef<HTMLDivElement>(null)
   const rail = useRef<HTMLDivElement>(null)
   const restoreFocus = useRef<HTMLButtonElement | null>(null)
+  const followTrigger = useRef(false)
   const overlayOpen = sidebarOpen || (!desktop && activityOpen)
+
+  // What a page asks to bring into view stops below the header that stays on top of it, however tall that is now.
+  useLayoutEffect(() => {
+    const workspace = background.current, header = workspace?.querySelector<HTMLElement>('.shell-header')
+    if (!workspace || !header) return
+    const measure = () => {
+      // Narrow, the header has no box of its own: only its first row stays on top.
+      const kept = getComputedStyle(header).display === 'contents' ? header.querySelector('.area-header') : getComputedStyle(header).position === 'static' ? null : header
+      workspace.style.setProperty('--shell-header-size', `${kept?.getBoundingClientRect().height ?? 0}px`)
+    }
+    measure()
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure)
+    observer?.observe(header)
+    for (const row of header.children) observer?.observe(row)
+    window.addEventListener('resize', measure)
+    return () => { observer?.disconnect(); window.removeEventListener('resize', measure); workspace.style.removeProperty('--shell-header-size') }
+  }, [viewMode, selected, pipelinesView, currentPipeline?.id, desktop, wide])
 
   const previousMode = useRef(viewMode)
   useLayoutEffect(() => {
@@ -194,10 +213,13 @@ export function AppShell({ initialActivityOpen, workState = 'empty', backend, re
     return () => query.removeEventListener('change', update)
   }, [viewMode])
 
+  // The panel's button lives on the rail or on the first row of the work, by the window's width: the focus moves with it.
+  useLayoutEffect(() => { if (followTrigger.current) { followTrigger.current = false; activityTrigger.current?.focus() } }, [wide])
   useEffect(() => {
     const query = window.matchMedia?.(wideQuery)
     if (!query) return
     const update = () => {
+      if (activityTrigger.current && (document.activeElement === activityTrigger.current || restoreFocus.current === activityTrigger.current)) followTrigger.current = true
       setWide(query.matches)
       if (query.matches && sidebarOpen) {
         restoreFocus.current = activityTrigger.current
@@ -213,8 +235,15 @@ export function AppShell({ initialActivityOpen, workState = 'empty', backend, re
     if (background.current) background.current.inert = overlayOpen
     if (rail.current) rail.current.inert = overlayOpen
     if (sidebarContainer.current) sidebarContainer.current.inert = overlayOpen && !sidebarOpen
-    if (!overlayOpen && restoreFocus.current) { restoreFocus.current.focus(); restoreFocus.current = null }
-    if (overlayOpen) panel?.querySelector<HTMLElement>('button, input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')?.focus()
+    if (!overlayOpen && restoreFocus.current) {
+      const target = restoreFocus.current.isConnected ? restoreFocus.current : activityTrigger.current
+      target?.focus()
+      // Already hidden by the new width: its next place takes the focus.
+      if (target && document.activeElement !== target) followTrigger.current = true
+      restoreFocus.current = null
+    }
+    // A list opens on its close button, not on the search: a phone would raise the keyboard over it.
+    if (overlayOpen) (panel?.querySelector<HTMLElement>('[data-drawer-close]') ?? panel?.querySelector<HTMLElement>('button, input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'))?.focus()
     const keydown = (event: globalThis.KeyboardEvent) => {
       if (event.key === 'Escape') {
         if (sidebarOpen) closeSidebar()
@@ -255,7 +284,7 @@ export function AppShell({ initialActivityOpen, workState = 'empty', backend, re
   const showsStages = professional && (selected === 'Pipelines' ? pipelinesView === 'work' : selected === 'Conversas' && !!currentPipeline)
   const chrome = {
     leading: paneDocked ? undefined : <button ref={sidebarTrigger} type="button" className="touch-target icon-button sidebar-toggle" aria-label={pane === 'chats' ? t('Abrir histórico de chats') : t('Abrir navegação')} aria-expanded={sidebarOpen} aria-controls="sidebar" onClick={() => { setActivityOpen(false); setSidebarOpen(true) }}><Menu aria-hidden="true" /></button>,
-    stages: showsStages ? <PipelineBar compact={selected === 'Conversas'} actions={<><button type="button" className="touch-target icon-button" aria-label={t('Atualizar trabalho')} title={t('Atualizar trabalho')} onClick={() => setPipelinesCommand(current => ({ id: (current?.id ?? 0) + 1, kind: 'refresh' }))}><RefreshCw aria-hidden="true" /></button><button type="button" className="touch-target secondary-button" onClick={newWork}><Plus aria-hidden="true" />{t('Novo pipeline')}</button></>} pipeline={currentPipeline} activity={stageActivity} coder={coderStatus} viewStage={selected === 'Pipelines' && shownStage ? shownStage : stageViewRequest?.pipelineId === currentPipeline?.id ? stageViewRequest?.stage : undefined} onViewStage={viewStage} />
+    stages: showsStages ? <PipelineBar compact={selected === 'Conversas'} actions={<><button type="button" className="touch-target icon-button" aria-label={t('Atualizar')} title={t('Atualizar')} onClick={() => setPipelinesCommand(current => ({ id: (current?.id ?? 0) + 1, kind: 'refresh' }))}><RefreshCw aria-hidden="true" /></button><button type="button" className="touch-target secondary-button" onClick={newWork}><Plus aria-hidden="true" />{t('Novo pipeline')}</button></>} pipeline={currentPipeline} activity={stageActivity} coder={coderStatus} viewStage={selected === 'Pipelines' && shownStage ? shownStage : stageViewRequest?.pipelineId === currentPipeline?.id ? stageViewRequest?.stage : undefined} onViewStage={viewStage} />
       : !professional && (workbenchContext.session || workbenchContext.loadingHistory) && workbenchContext.session?.purpose !== 'preparation' && currentPipeline?.currentStage ? <button type="button" className="touch-target casual-pipeline-link" onClick={() => setSelected('Pipelines')} disabled={busySwitching} aria-label={t('Abrir pipeline {title}, fase {stage}', { title: currentPipeline.title, stage: stageNames[currentPipeline.currentStage] })} title={workbenchContext.loadingHistory ? t('Aguarde o carregamento da conversa') : undefined}><StageSeal kind={currentPipeline.currentStage} size={20} /><span>{t('Ver no pipeline')}</span></button> : undefined,
     stageStatus: progress ? { text: `${stageNames[currentPipeline!.currentStage as PipelineStage]} · ${progress.text}`, waiting: progress.tone === 'ready' } : undefined,
     toolbar: professional && desktop ? undefined : <>{!desktop && (professional || !wide) && modeSwitch}{(!professional || !wide) && controls}</>,
@@ -270,7 +299,7 @@ export function AppShell({ initialActivityOpen, workState = 'empty', backend, re
     <div ref={sidebarContainer} id="sidebar" className={`sidebar${sidebarOpen ? ' is-open' : ''}`} role={sidebarOpen ? 'dialog' : undefined} aria-modal={sidebarOpen || undefined} aria-label={sidebarOpen ? drawerName : undefined}>
       {pane === 'chats' ? <ChatsPane backend={backend} workspace={workbenchContext.workspace} activeSessionId={workbenchContext.session?.id} activeSessionUpdatedAt={workbenchContext.session?.updatedAt} historyHasUserMessage={workbenchContext.historyHasUserMessage} recoveryPrompt={workbenchContext.recoveryPrompt} selected={selected} busy={!!workbenchContext.startingSession} loadingHistory={workbenchContext.loadingHistory} mobileOpen={sidebarOpen} tools={!professional} onOpenSession={openHistorySession} pipelineRevision={currentPipeline ? `${currentPipeline.id}:${currentPipeline.revision}` : ''} onOpenProject={openProjectFromSidebar} onSelectDestination={selectDestination} onNewChat={prompt => startNewChat(prompt, true)} onProjects={() => selectDestination('Projetos')} onClose={closeSidebar} />
         : pane === 'works' ? <PipelinesPane backend={backend} workspaceId={workbenchContext.workspace?.id} current={currentPipeline} view={pipelinesView} drawer={sidebarOpen} onView={view => { setPipelinesView(view); if (sidebarOpen) closeSidebar() }} onOpen={openPipeline} onNewWork={newWork} onClose={closeSidebar} />
-          : pane === 'projects' ? <ProjectsPane backend={backend} currentId={workbenchContext.workspace?.id} drawer={sidebarOpen} onOpen={openProjectFromSidebar} onAdd={() => selectDestination('Projetos')} onClose={closeSidebar} />
+          : pane === 'projects' ? <ProjectsPane revision={projectsRevision} backend={backend} currentId={workbenchContext.workspace?.id} drawer={sidebarOpen} onOpen={openProjectFromSidebar} onAdd={() => selectDestination('Projetos')} onClose={closeSidebar} />
             : <SubNav space={space} selected={selected} onSelect={selectDestination} />}
       <div className="pane-footer">
         {(desktop || !professional && wide) && modeSwitch}
@@ -278,7 +307,7 @@ export function AppShell({ initialActivityOpen, workState = 'empty', backend, re
       </div>
     </div>
     <div className="workspace" ref={background}>
-      {backend ? <Workbench backend={backend} chrome={chrome} pipelinesView={pipelinesView} onPipelinesView={setPipelinesView} pipelinesCommand={pipelinesCommand} restoreProject={restoreProject} selected={selected} newWorkRequest={newWorkRequest} newWorkAsChat={newWorkAsChat} newChatPrompt={newChatPrompt} viewMode={viewMode} historyOpenRequest={historyRequest} projectOpenRequest={projectRequest} stageViewRequest={stageViewRequest} onNavigate={selectDestination} onActivity={setActivityEvents} onPipeline={setCurrentPipeline} onShownStage={setShownStage} onOpenPipeline={openPipeline} onRequestMode={changeMode} onShowActivity={showActivity} onShowWatchers={() => { setSidePanel('activity'); setActivityOpen(true) }} onShowTerminal={showTerminal} onContextChange={reportWorkbenchContext} /> : <WorkArea selected={selected} workState={workState} chrome={chrome} />}
+      {backend ? <Workbench backend={backend} chrome={chrome} pipelinesView={professional ? pipelinesView : undefined} onPipelinesView={setPipelinesView} pipelinesCommand={pipelinesCommand} onProjectsChanged={() => setProjectsRevision(current => current + 1)} restoreProject={restoreProject} selected={selected} newWorkRequest={newWorkRequest} newWorkAsChat={newWorkAsChat} newChatPrompt={newChatPrompt} viewMode={viewMode} historyOpenRequest={historyRequest} projectOpenRequest={projectRequest} stageViewRequest={stageViewRequest} onNavigate={selectDestination} onActivity={setActivityEvents} onPipeline={setCurrentPipeline} onShownStage={setShownStage} onOpenPipeline={openPipeline} onRequestMode={changeMode} onShowActivity={showActivity} onShowWatchers={() => { setSidePanel('activity'); setActivityOpen(true) }} onShowTerminal={showTerminal} onContextChange={reportWorkbenchContext} /> : <WorkArea selected={selected} workState={workState} chrome={chrome} />}
     </div>
     {activityOpen && <div ref={activityContainer} className={`activity-container${!desktop ? ' is-overlay' : ''}`} role={!desktop ? 'dialog' : undefined} aria-modal={!desktop || undefined} aria-labelledby={!desktop ? 'activity-title' : undefined}>
       {desktop && <div className="side-panel-resizer" role="separator" aria-orientation="vertical" aria-label={t('Redimensionar painel lateral')} aria-controls="side-panel" tabIndex={0}

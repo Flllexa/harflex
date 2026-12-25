@@ -146,9 +146,15 @@
 .casual-pipeline-link:hover:not(:disabled) { background: var(--surface-2); color: var(--paper); }
 .project-notice { padding: var(--space-3) var(--space-4) 0; }
 /* What a page asks to bring into view stops below the header that stays on top of it. */
-.work-area :is(button, input, textarea, select, [tabindex], section, h2, h3) { scroll-margin-block-start: 72px; }
-.app-shell.pane-works .work-area :is(button, input, textarea, select, [tabindex], section, h2, h3) { scroll-margin-block-start: 190px; }
+.work-area :is(button, input, textarea, select, [tabindex], section, h2, h3) { scroll-margin-block-start: calc(var(--shell-header-size, 72px) + var(--space-3)); }
 @media (max-height: 720px) { .pane-works .shell-header { position: static; } }
+/* Narrow, only the first row stays on top; the stage bar scrolls with the work. */
+@media (max-width: 767px) {
+  .work-area:not(.is-conversation) > .shell-header { display: contents; }
+  .work-area:not(.is-conversation) .area-header { position: sticky; top: 0; z-index: 5; flex: none; background: var(--canvas); }
+  .work-area:not(.is-conversation) .pipeline { flex: none; }
+  .app-shell.pane-works .toolbar-title { display: none; }
+}
 
 .side-panel { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--canvas); }
 .activity-panel { padding: var(--space-4) var(--space-5); }

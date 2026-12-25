@@ -18,7 +18,7 @@ for (const width of [320, 768, 900, 1440]) for (const [adapter, phase] of [['cod
     await page.goto('/e2e/fixture.html?scenario=foundation-readonly')
     await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/protocol')
     await page.getByRole('button', { name: 'Abrir projeto' }).click()
-    await page.getByRole('button', { name: 'Abrir histórico' }).click()
+    await page.getByRole('button', { name: 'Abrir histórico', exact: true }).click()
     await expect(page.getByRole('list', { name: 'Conversa' }).getByText('Pergunta sintética', { exact: true })).toBeVisible()
     const answers = adapter === 'codex' ? ['Resposta do Codex.'] : phase === 'shorter' ? ['Olá'] : ['Segunda parte.']
     for (const answer of answers) {

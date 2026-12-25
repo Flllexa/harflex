@@ -77,9 +77,9 @@ describe('ChatComposer', () => {
     expect(screen.getByText('imagem-colada.png')).toBeInTheDocument()
   })
 
-  it('puts permissions under the box on the left and the model on the right', () => {
+  it('puts permissions and the model inside the box, below the message', () => {
     render(<Harness footerStart={<span>Ignorar permissões</span>} footerEnd={<span>Opus 5.5 Alto</span>} />)
-    const footer = screen.getByText('Ignorar permissões').closest('.chat-composer-footer')
+    const footer = screen.getByText('Ignorar permissões').closest('.chat-composer-row')
     expect(footer).toContainElement(screen.getByText('Opus 5.5 Alto'))
   })
 })

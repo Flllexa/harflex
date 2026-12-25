@@ -20,7 +20,7 @@ export function createReplayBackend(failOnce: boolean) {
   }
   backend.listEvents = async (_session, after, limit = 1000) => {
     if (!started) return []
-    if (failOnce) { failOnce = false; throw new Error('Fixture replay unavailable') }
+    if (failOnce && limit > 12) { failOnce = false; throw new Error('Fixture replay unavailable') }
     return journal.filter(event => event.sequence > after).slice(0, limit)
   }
   return backend
@@ -50,7 +50,7 @@ export function createApprovalReplayBackend(cancelFailsOnce = false) {
   }
   backend.listEvents = async (_session, after, limit = 1000) => {
     if (journal.length === 0) return []
-    if (replayFailsOnce) { replayFailsOnce = false; throw new Error('Fixture replay unavailable') }
+    if (replayFailsOnce && limit > 12) { replayFailsOnce = false; throw new Error('Fixture replay unavailable') }
     return journal.filter(event => event.sequence > after).slice(0, limit)
   }
   return backend

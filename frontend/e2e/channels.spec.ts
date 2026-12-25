@@ -1,4 +1,5 @@
 import { expect, test } from './locale'
+import { goTo } from './navigation'
 
 for (const width of [320, 768, 900, 1440]) {
   test(`local channel persists deliberate file exchange at ${width}px`, async ({ page }, info) => {
@@ -6,8 +7,7 @@ for (const width of [320, 768, 900, 1440]) {
     await page.goto('/e2e/fixture.html?scenario=channels')
     await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
     await page.getByRole('button', { name: 'Abrir projeto' }).click()
-    if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Canais' }).click()
+    await goTo(page, 'Canais')
     await expect(page.getByRole('heading', { name: 'Canais locais' })).toBeVisible()
     await page.getByLabel('Nome do canal').fill('Equipe')
     await page.getByLabel('Pasta no projeto').fill('channels/equipe')
@@ -24,8 +24,7 @@ for (const width of [320, 768, 900, 1440]) {
     await page.reload()
     await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
     await page.getByRole('button', { name: 'Abrir projeto' }).click()
-    if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Canais' }).click()
+    await goTo(page, 'Canais')
     await expect(page.getByText('Revisão concluída.')).toBeVisible()
     await expect(page.getByText('Pedido local de revisão.')).toBeVisible()
   })
@@ -36,7 +35,7 @@ test('uncertain send keeps its request across channel switching and manual retry
   await page.goto('/e2e/fixture.html?scenario=channels-uncertain')
   await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
   await page.getByRole('button', { name: 'Abrir projeto' }).click()
-  await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Canais' }).click()
+  await goTo(page, 'Canais')
   await page.getByLabel('Nome do canal').fill('Equipe')
   await page.getByLabel('Pasta no projeto').fill('channels/equipe')
   await page.getByRole('button', { name: 'Configurar canal' }).click()

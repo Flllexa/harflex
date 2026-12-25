@@ -26,7 +26,6 @@ type Props = {
   mobileOpen: boolean
   onOpenSession: (sessionId: string, workspaceId: string, workspacePath?: string) => void
   /** Opens a work item of the project on the Pipelines screen. */
-  onOpenPipeline?: (pipelineId: string, workspaceId: string) => void
   /** Changes when the open work item changes, so its stage here stays current. */
   pipelineRevision?: string
   /** Opens another project, from its group in the sidebar. */
@@ -86,7 +85,7 @@ function sessionState(session: Session) {
 }
 
 /** The chat list, in both modes: this project's conversations and works, the pinned ones and the other projects'. */
-export function ChatsPane({ backend, workspace, activeSessionId, activeSessionUpdatedAt, historyHasUserMessage, selected, busy, loadingHistory, recoveryPrompt, mobileOpen, onOpenSession, onOpenPipeline, pipelineRevision, onOpenProject, onSelectDestination, onNewChat, onProjects, tools = false, onClose }: Props) {
+export function ChatsPane({ backend, workspace, activeSessionId, activeSessionUpdatedAt, historyHasUserMessage, selected, busy, loadingHistory, recoveryPrompt, mobileOpen, onOpenSession, pipelineRevision, onOpenProject, onSelectDestination, onNewChat, onProjects, tools = false, onClose }: Props) {
   const t = useT()
   // The chats that coordinate a work of this project, keyed by chat: their rows show the work's stage.
   const [coordinators, setCoordinators] = useState<Record<string, WorkCoordinator>>({})
@@ -239,7 +238,7 @@ export function ChatsPane({ backend, workspace, activeSessionId, activeSessionUp
     <div className="chats-tools">
       {workspace ? <label className="casual-search"><Search aria-hidden="true" /><span className="visually-hidden">{t('Buscar conversas')}</span><input aria-label={t('Buscar conversas')} value={search} onChange={event => setSearch(event.target.value)} placeholder={t('Buscar conversas')} /></label> : <h2 className="pane-title">{t('Conversas')}</h2>}
       <button type="button" className="touch-target icon-button is-raised casual-new-chat" aria-label={t('Novo chat')} title={t('Novo chat')} onClick={startChat} disabled={busy || loadingHistory || loadState === 'loading'}><MessageSquarePlus aria-hidden="true" /></button>
-      {mobileOpen && <button type="button" className="touch-target icon-button" aria-label={t('Fechar histórico')} onClick={onClose}><X aria-hidden="true" /></button>}
+      {mobileOpen && <button type="button" data-drawer-close className="touch-target icon-button" aria-label={t('Fechar histórico')} onClick={onClose}><X aria-hidden="true" /></button>}
     </div>
     {workspace && <div className="chats-filter" role="group" aria-label={t('Quais conversas mostrar')}>{filters.map(item => <button key={item.id} type="button" aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{t(item.label)}</button>)}</div>}
     {/* Opening a chat shows as a thin bar over the list, so nothing below it moves. */}

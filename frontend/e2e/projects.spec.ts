@@ -1,11 +1,11 @@
 import { expect, test } from './locale'
+import { goTo } from './navigation'
 
 for (const width of [320, 768, 900, 1440]) {
   test(`saved project catalog remains usable at ${width}px`, async ({ page }, info) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/e2e/fixture.html?scenario=projects')
-    if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Projetos' }).click()
+    await goTo(page, 'Projetos')
     await expect(page.getByRole('heading', { name: 'Projetos locais' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Abrir api-faturas' })).toBeEnabled()
     await expect(page.getByRole('button', { name: 'Abrir pasta-movida' })).toBeDisabled()

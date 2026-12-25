@@ -1,4 +1,5 @@
 import { expect, test } from './locale'
+import { goTo } from './navigation'
 
 for (const width of [320, 1440]) {
   test(`repository inspection shows both diffs at ${width}px`, async ({ page }, info) => {
@@ -6,8 +7,7 @@ for (const width of [320, 1440]) {
     await page.goto('/e2e/fixture.html?scenario=repositories')
     await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
     await page.getByRole('button', { name: 'Abrir projeto' }).click()
-    if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Repositórios' }).click()
+    await goTo(page, 'Repositórios')
     await expect(page.getByRole('heading', { name: 'Repositório Git' })).toBeVisible()
     await expect(page.getByText('docs/exportacao.md')).toBeVisible()
     await page.getByRole('button', { name: 'Mudanças preparadas' }).click()

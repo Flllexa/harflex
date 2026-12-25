@@ -1,4 +1,5 @@
 import { expect, test } from './locale'
+import { goTo } from './navigation'
 
 for (const width of [320, 1440]) {
   test(`agent profile can be saved and used at ${width}px`, async ({ page }, info) => {
@@ -6,8 +7,7 @@ for (const width of [320, 1440]) {
     await page.goto('/e2e/fixture.html?scenario=agents')
     await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
     await page.getByRole('button', { name: 'Abrir projeto' }).click()
-    if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Agentes' }).click()
+    await goTo(page, 'Agentes')
     await page.getByLabel('Nome do agente').fill('Analista de código')
     await page.getByLabel('Instruções do agente').fill('Leia o código antes de responder.')
     await page.getByRole('button', { name: 'Salvar agente' }).click()

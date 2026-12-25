@@ -107,6 +107,7 @@ type WorkbenchProps = {
   pipelinesView?: PipelinesView
   onPipelinesView?: (view: PipelinesView) => void
   pipelinesCommand?: { id: number; kind: 'refresh' }
+  onProjectsChanged?: () => void
 }
 
 function queuedDelegationTask(events: SessionState['events']): string {
@@ -141,7 +142,7 @@ function userMessageContent(event: AgentEvent): string | undefined {
   return typeof content === 'string' ? content : undefined
 }
 
-export function Workbench({ backend, restoreProject = true, selected, newWorkRequest = 0, newWorkAsChat = false, newChatPrompt = '', viewMode = 'professional', historyOpenRequest, projectOpenRequest, stageViewRequest, onOpenPipeline, onRequestMode, onShowActivity, onShowWatchers, onShowTerminal, onNavigate = () => undefined, onActivity = () => undefined, onPipeline = () => undefined, onShownStage, onContextChange, chrome, pipelinesView, onPipelinesView, pipelinesCommand }: WorkbenchProps) {
+export function Workbench({ backend, restoreProject = true, selected, newWorkRequest = 0, newWorkAsChat = false, newChatPrompt = '', viewMode = 'professional', historyOpenRequest, projectOpenRequest, stageViewRequest, onOpenPipeline, onRequestMode, onShowActivity, onShowWatchers, onShowTerminal, onNavigate = () => undefined, onActivity = () => undefined, onPipeline = () => undefined, onShownStage, onContextChange, chrome, pipelinesView, onPipelinesView, pipelinesCommand, onProjectsChanged }: WorkbenchProps) {
   const t = useT()
   const [store] = useState(createSessionStore)
   const [loadingHistory, setLoadingHistory] = useState(false)
@@ -672,7 +673,7 @@ export function Workbench({ backend, restoreProject = true, selected, newWorkReq
       expectedReplay.current = undefined; pendingDraft.current = undefined
       store.getState().setWorkspace(state.workspace)
     }} />
-      : <WorkspaceSetup backend={backend} workRevision={currentPipeline ? `${currentPipeline.id}:${currentPipeline.revision}` : ''} onOpenPipeline={onOpenPipeline} onSeeAllWork={() => onNavigate('Pipelines')} state={state} store={store} onSwitchProject={(path, draft) => void switchProject(path, draft)} onAdmissionStateChange={setStartingSession} activateSession={activateSession} recents={savedProjects} preferredBackendId={defaultBackendId} onBackendUsed={id => { rememberBackend(id); setLastBackendId(id) }} settingsReadState={settingsReadState} viewMode={viewMode} initialPrompt={initialChatPrompt} onPrompt={sendPrompt} onStartSDD={discovery => { setInitialDiscoverySeed({workspaceId:state.workspace!.id,requestId:crypto.randomUUID(),text:discovery ?? ''}); setSDDLaunchRequest(current => current + 1); onPipelinesView?.('all'); onNavigate('Pipelines') }} />
+      : <WorkspaceSetup backend={backend} workRevision={currentPipeline ? `${currentPipeline.id}:${currentPipeline.revision}` : ''} onOpenPipeline={onOpenPipeline} onSeeAllWork={() => { onPipelinesView?.('all'); onNavigate('Pipelines') }} state={state} store={store} onSwitchProject={(path, draft) => void switchProject(path, draft)} onAdmissionStateChange={setStartingSession} activateSession={activateSession} recents={savedProjects} preferredBackendId={defaultBackendId} onBackendUsed={id => { rememberBackend(id); setLastBackendId(id) }} settingsReadState={settingsReadState} viewMode={viewMode} initialPrompt={initialChatPrompt} onPrompt={sendPrompt} onStartSDD={discovery => { setInitialDiscoverySeed({workspaceId:state.workspace!.id,requestId:crypto.randomUUID(),text:discovery ?? ''}); setSDDLaunchRequest(current => current + 1); onPipelinesView?.('all'); onNavigate('Pipelines') }} />
   const project = state.workspace ? { name: basename(state.workspace.path), detail: state.workspace.path } : { name: t('Nenhum projeto aberto'), detail: t('Escolha uma pasta local para começar.') }
   const connection = state.connectionState === 'ready' ? t('Backend local conectado') : state.connectionState === 'connecting' ? t('Conectando ao backend local') : state.connectionState === 'degraded' ? t('Atualização dos eventos pendente') : t('Backend local indisponível')
   // The project picker of a chat: open the other project, bringing along what was typed on a new chat.
@@ -951,7 +952,7 @@ export function Workbench({ backend, restoreProject = true, selected, newWorkReq
       : { kind: 'agent', title: plainTitle(state.session.title) ?? plainTitle(firstRequest && 'text' in firstRequest ? firstRequest.text : '') ?? t('Nova conversa'), status: backendLabel(state) ?? t('Conversa livre') }
   return <>{memoryPrompt}{agentPipelineNotice}<WorkArea heading={heading} chrome={chrome} selected={selected} workState="empty" project={project} compact={viewMode==='casual' && selected==='Conversas'}
     panels={[conversation, <ArtifactPane messages={state.messages} events={state.events} backend={backend} sessionId={state.session?.id} pipeline={sessionPipeline} onPipelines={() => onNavigate('Pipelines')} />, <MetricsPane events={state.events} />]}
-    projectContent={<ProjectsPage backend={backend} currentWorkspaceId={state.workspace?.id} busy={startingSession} onOpen={openProject} />}
+    projectContent={<ProjectsPage onChanged={onProjectsChanged} backend={backend} currentWorkspaceId={state.workspace?.id} busy={startingSession} onOpen={openProject} />}
     settingsContent={<SettingsPage backend={backend} backends={state.backends} connectionState={state.connectionState} workspace={state.workspace} onWorkspaceUpdated={workspace => store.setState({ workspace })} onBackendSaved={saved => store.getState().addBackend(saved)} onDefaultSaved={() => {
       setDefaultBackendId('')
       setDefaultModelBackendId('')

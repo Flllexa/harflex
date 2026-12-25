@@ -56,7 +56,7 @@ export function createFoundationBackend(options: { readOnly?: boolean; replayOut
     }
   }
   backend.listEvents = async (_session, after, limit = 1000) => {
-    if (replayUnavailable) { replayUnavailable = false; throw new Error('Synthetic replay unavailable') }
+    if (replayUnavailable && limit > 12) { replayUnavailable = false; throw new Error('Synthetic replay unavailable') }
     return journal.filter(event => event.sequence > after).slice(0, limit)
   }
   function currentSession(): Session {

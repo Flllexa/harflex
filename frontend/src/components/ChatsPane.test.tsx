@@ -13,7 +13,7 @@ const session: Session = {
   createdAt: sessionMetadata.createdAt, updatedAt: sessionMetadata.updatedAt,
 }
 
-function renderSidebar(overrides: Partial<Parameters<typeof CasualSidebar>[0]> = {}, prepareBackend?: (backend: Backend) => void) {
+function renderSidebar(overrides: Partial<Parameters<typeof ChatsPane>[0]> = {}, prepareBackend?: (backend: Backend) => void) {
   const { backend } = createFakeBackend()
   prepareBackend?.(backend)
   const props = {
@@ -24,14 +24,12 @@ function renderSidebar(overrides: Partial<Parameters<typeof CasualSidebar>[0]> =
     historyHasUserMessage: false,
     busy: false,
     loadingHistory: false,
-    hasDraft: false,
     mobileOpen: false,
     selected: 'Conversas' as const,
     onOpenSession: vi.fn(),
     onSelectDestination: vi.fn(),
     onNewChat: vi.fn(),
     onProjects: vi.fn(),
-    onToggleMode: vi.fn(),
     onClose: vi.fn(),
     ...overrides,
   }
@@ -39,7 +37,7 @@ function renderSidebar(overrides: Partial<Parameters<typeof CasualSidebar>[0]> =
   return { ...view, backend, props }
 }
 
-describe('CasualSidebar', () => {
+describe('ChatsPane', () => {
   it('filters pipeline sessions before reading events and uses a persisted chat title', async () => {
     const { backend } = renderSidebar({}, backend => {
       backend.listSessions = async () => [
@@ -146,7 +144,7 @@ describe('CasualSidebar', () => {
 
   it('filters titles, marks the active chat and keeps all tools reachable', async () => {
     const user = userEvent.setup()
-    const { props } = renderSidebar({ activeSessionId: session.id }, backend => {
+    const { props } = renderSidebar({ activeSessionId: session.id, tools: true }, backend => {
       backend.listSessions = vi.fn(async () => [session, { ...session, id: 'session-2', updatedAt: '2026-09-26T10:00:00Z' }])
       backend.listEvents = vi.fn(async id => [{
         id: `${id}-message`, streamId: id, sequence: 1, type: 'message.user',
@@ -200,7 +198,7 @@ describe('CasualSidebar', () => {
   })
 
   it('lets the person move on with a draft: each chat keeps its own', async () => {
-    renderSidebar({ hasDraft: true })
+    renderSidebar()
     expect(await screen.findByRole('button', { name: 'Novo chat' })).toBeEnabled()
     expect(screen.queryByText(/Há um rascunho/)).not.toBeInTheDocument()
   })
@@ -217,7 +215,7 @@ describe('CasualSidebar', () => {
 
   it('allows replacing an in-flight history open without starting a new chat', async () => {
     const user = userEvent.setup()
-    const { props } = renderSidebar({ loadingHistory: true }, backend => {
+    const { props } = renderSidebar({ tools: true, loadingHistory: true }, backend => {
       backend.listSessions = async () => [session]
       backend.listEvents = async () => [{ id: 'e1', streamId: session.id, sequence: 1, type: 'message.user', data: { content: 'Abrir conversa' }, createdAt: session.createdAt }]
     })
@@ -227,7 +225,6 @@ describe('CasualSidebar', () => {
     expect(screen.getByText(/Carregando conversa/)).toBeInTheDocument()
     await user.click(screen.getByText('Ferramentas'))
     expect(within(screen.getByRole('navigation', { name: 'Ferramentas' })).getByRole('button', { name: 'Pipelines' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Mudar para Professional' })).toBeDisabled()
     await user.click(row)
     expect(props.onOpenSession).toHaveBeenCalledWith(session.id, workspace.id)
   })
@@ -312,8 +309,7 @@ describe('CasualSidebar', () => {
 
   it('shows the work a chat coordinates as that chat, with the work stage, and no separate work list', async () => {
     const user = userEvent.setup()
-    const onOpenPipeline = vi.fn()
-    renderSidebar({ onOpenPipeline }, backend => {
+    const { props } = renderSidebar({}, backend => {
       backend.listSessions = async () => [session]
       backend.openSession = async () => session
       backend.listEvents = async () => []
@@ -324,7 +320,8 @@ describe('CasualSidebar', () => {
     expect(screen.queryByRole('list', { name: 'Trabalhos do projeto' })).not.toBeInTheDocument()
     expect(screen.queryByText('Trabalhos')).not.toBeInTheDocument()
     await user.click(row)
-    expect(onOpenPipeline).not.toHaveBeenCalled()
+    expect(props.onOpenSession).toHaveBeenCalledWith(session.id, workspace.id)
+    expect(props.onSelectDestination).not.toHaveBeenCalled()
   })
 
   it('shows one row for a work whose chat moved to another conversation, and never the old one', async () => {

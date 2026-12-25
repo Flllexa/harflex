@@ -48,7 +48,7 @@ describe('project memory page', () => {
     expect(itemName('`.` — o workspace')).toBe('raiz')
   })
 
-  it('summarizes what the AI read: counts, overview, domain and repository chips, every section and the files', async () => {
+  it('summarizes what the AI read: counts, overview, domains and repositories by name, every section and the files', async () => {
     const user = userEvent.setup()
     const { backend } = createFakeBackend()
     backend.getProjectMemory = vi.fn(async () => memory())
@@ -57,8 +57,8 @@ describe('project memory page', () => {
     expect(within(tiles).getByRole('link', { name: /2\s*Tecnologias/ })).toHaveAttribute('href', '#memory-tecnologias')
     expect(within(tiles).getByText('3')).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Visão geral' })).toHaveTextContent('Workspace de coordenação dos domínios serverless.')
-    expect(screen.getByText('billing-reporting', { selector: '.memory-chips li' })).toBeInTheDocument()
-    expect(screen.getByText('domains/company', { selector: '.memory-chips li' })).toBeInTheDocument()
+    expect(screen.getByText('billing-reporting', { selector: 'dt' })).toBeInTheDocument()
+    expect(screen.getByText('domains/company', { selector: 'dt' })).toBeInTheDocument()
     expect(screen.getByText('Convenções e documentos-chave')).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('Memória pronta · 2 arquivos lidos · claude · sonnet')
     await user.click(screen.getByRole('button', { name: 'Editar' }))

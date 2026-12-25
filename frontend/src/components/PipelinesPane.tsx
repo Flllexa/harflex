@@ -35,7 +35,7 @@ export function PipelinesPane({ backend, workspaceId, current, view, drawer, onV
       <h2 className="pane-title">Pipelines</h2>
       <button type="button" className="touch-target icon-button" aria-label={t('Atualizar lista')} title={t('Atualizar lista')} disabled={state === 'loading'} onClick={reload}><RefreshCw aria-hidden="true" /></button>
       <button type="button" className="touch-target icon-button is-raised" aria-label={t('Criar trabalho')} title={t('Criar trabalho')} onClick={onNewWork}><Plus aria-hidden="true" /></button>
-      {drawer && <button type="button" className="touch-target icon-button" aria-label={t('Fechar navegação')} onClick={onClose}><X aria-hidden="true" /></button>}
+      {drawer && <button type="button" data-drawer-close className="touch-target icon-button" aria-label={t('Fechar navegação')} onClick={onClose}><X aria-hidden="true" /></button>}
     </div>
     <div className="subnav-items">
       <button type="button" className="touch-target pane-link" aria-current={view === 'all' ? 'page' : undefined} onClick={() => onView('all')}><ListTree aria-hidden="true" /><span>{t('Todos os trabalhos')}</span></button>

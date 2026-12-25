@@ -1,4 +1,5 @@
 import { expect, test } from './locale'
+import { goTo } from './navigation'
 
 for (const width of [320, 768, 900, 1024, 1440]) {
   test(`paused workflow recovery stays explicit at ${width}px`, async ({ page }, info) => {
@@ -6,8 +7,7 @@ for (const width of [320, 768, 900, 1024, 1440]) {
     await page.goto('/e2e/fixture.html?scenario=workflow-recovery')
     await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
     await page.getByRole('button', { name: 'Abrir projeto' }).click()
-    if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Workflows' }).click()
+    await goTo(page, 'Workflows')
     await expect(page.getByText('Pausado')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Confirmar decisão' })).toBeDisabled()
     await expect(page.getByRole('checkbox', { name: /Revisei o histórico da sessão/ })).toBeDisabled()
@@ -15,8 +15,7 @@ for (const width of [320, 768, 900, 1024, 1440]) {
     await page.screenshot({ path: info.outputPath(`workflow-recovery-${width}.png`), fullPage: true })
 
     await page.getByRole('button', { name: 'Abrir sessão da etapa' }).click()
-    if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Workflows' }).click()
+    await goTo(page, 'Workflows')
     await expect(page.getByRole('checkbox', { name: /Revisei o histórico da sessão/ })).toBeEnabled()
     const decision = page.getByTestId('picker-workflow-recovery-run-recovery').getByRole('button')
     await decision.scrollIntoViewIfNeeded()

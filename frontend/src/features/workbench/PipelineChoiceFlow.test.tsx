@@ -44,7 +44,7 @@ it('sends the chosen way to the agent, and goes to Professional mode on the pipe
   await waitFor(() => expect(backend.prompt).toHaveBeenCalledTimes(1))
   expect(vi.mocked(backend.prompt).mock.calls[0][1]).toContain('modo Profissional')
   announce()
-  expect(await screen.findByRole('heading', { name: 'Pipelines SDD' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { level: 2, name: 'Integrar o arquivo' })).toBeInTheDocument()
   expect(localStorage.getItem('harflex:view-mode')).toBe('professional')
   expect(screen.queryByText('Pipeline criado pelo agente')).not.toBeInTheDocument()
 })

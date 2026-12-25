@@ -9,12 +9,14 @@ type Props = {
   currentWorkspaceId?: string
   busy: boolean
   onOpen: (path: string) => Promise<void>
+  /** The list changed here, so whoever shows it elsewhere reads it again. */
+  onChanged?: () => void
 }
 
 const basename = (path: string) => path.split(/[\\/]/).filter(Boolean).pop() ?? path
 const profileLabel = (profile: string) => profile === 'ask' ? t('perguntar') : profile === 'trusted_workspace' ? t('confiável') : profile === 'full_access' ? t('acesso total') : profile
 
-export function ProjectsPage({ backend, currentWorkspaceId, busy, onOpen }: Props) {
+export function ProjectsPage({ backend, currentWorkspaceId, busy, onOpen, onChanged }: Props) {
   const t = useT()
   const [items, setItems] = useState<WorkspaceSummary[]>([])
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -65,6 +67,7 @@ export function ProjectsPage({ backend, currentWorkspaceId, busy, onOpen }: Prop
     try {
       const updated = await backend.setWorkspaceArchived(item.id, archived)
       setItems(current => current.map(candidate => candidate.id === updated.id ? updated : candidate))
+      onChanged?.()
     } catch (failure) { setError(errorMessage(failure)) }
     finally { setArchiving(undefined) }
   }
@@ -80,7 +83,7 @@ export function ProjectsPage({ backend, currentWorkspaceId, busy, onOpen }: Prop
   return <div className="projects-page">
     <div className="destination-heading">
       <div><h2>{t('Projetos locais')}</h2><p className="muted">{t('Pastas autorizadas para trabalho com agentes.')}</p></div>
-      <button type="button" className="touch-target secondary-button" onClick={() => void refresh()} disabled={state === 'loading'}><RefreshCw aria-hidden="true" />{t('Atualizar')}</button>
+      <button type="button" className="touch-target secondary-button" onClick={() => { void refresh(); onChanged?.() }} disabled={state === 'loading'}><RefreshCw aria-hidden="true" />{t('Atualizar')}</button>
     </div>
     <form className="project-open-form" onSubmit={submit}>
       <div className="project-open-copy"><h3>{t('Adicionar pasta')}</h3><p className="muted">{t('Escolha um diretório existente para criar ou continuar um trabalho.')}</p></div>
@@ -95,7 +98,7 @@ export function ProjectsPage({ backend, currentWorkspaceId, busy, onOpen }: Prop
     <section className="project-catalog" aria-labelledby="saved-projects-heading">
       <div className="destination-heading"><div><h3 id="saved-projects-heading">{t('Pastas recentes')}</h3><p className="muted">{t('Salvas somente nesta máquina.')}</p></div><span className="muted">{active.length} {active.length === 1 ? t('pasta') : t('pastas')}</span></div>
       {state === 'loading' && <p className="muted" role="status">{t('Carregando projetos…')}</p>}
-      {state === 'error' && <div className="inline-error" role="alert"><p>{t('Não foi possível carregar os projetos.')}</p><button type="button" className="touch-target secondary-button" onClick={() => void refresh()}>{t('Tentar novamente')}</button></div>}
+      {state === 'error' && <div className="inline-error" role="alert"><p>{t('Não foi possível carregar os projetos.')}</p><button type="button" className="touch-target secondary-button" onClick={() => { void refresh(); onChanged?.() }}>{t('Tentar novamente')}</button></div>}
       {state === 'ready' && (active.length === 0
         ? <div className="catalog-empty"><FolderOpen aria-hidden="true" /><strong>{archivedItems.length ? t('Nenhuma pasta ativa') : t('Nenhuma pasta adicionada')}</strong><span className="muted">{archivedItems.length ? t('Reative uma pasta arquivada abaixo ou escolha outra acima.') : t('Escolha uma pasta acima para começar.')}</span></div>
         : <ul className="page-rows project-list">{active.map(item => {

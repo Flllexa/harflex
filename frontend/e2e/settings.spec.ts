@@ -1,4 +1,5 @@
 import { expect, test } from './locale'
+import { goTo } from './navigation'
 
 for (const width of [320, 768, 900, 1024, 1440]) {
   test(`provider settings work at ${width}px`, async ({ page }, info) => {
@@ -6,8 +7,7 @@ for (const width of [320, 768, 900, 1024, 1440]) {
     await page.goto('/e2e/fixture.html?scenario=settings')
     await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
     await page.getByRole('button', { name: 'Abrir projeto' }).click()
-    if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Configurações' }).click()
+    await goTo(page, 'Configurações')
     await expect(page.getByRole('heading', { name: 'Configurações do Harflex' })).toBeVisible()
     await expect(page.getByText('modelo-local')).toBeVisible()
     await page.getByTestId('picker-settings-default-backend').getByRole('button').click()
@@ -84,8 +84,7 @@ for (const width of [320, 768, 900, 1024, 1440]) {
     await page.goto('/e2e/fixture.html?scenario=settings')
     await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
     await page.getByRole('button', { name: 'Abrir projeto' }).click()
-    if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Configurações' }).click()
+    await goTo(page, 'Configurações')
     await page.getByRole('button', { name: 'Editar Router' }).click()
     const editor = page.getByRole('dialog', { name: 'Editar provedor' })
     await expect(editor.getByText(/Sem chave de gerenciamento/)).toBeVisible()

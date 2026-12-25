@@ -1,4 +1,5 @@
 import { expect, test } from './locale'
+import { goTo } from './navigation'
 import { undersizedTargets } from './targets'
 
 for (const width of [320, 768, 900, 1440]) {
@@ -20,23 +21,24 @@ for (const width of [320, 768, 900, 1440]) {
     await expect(trigger).toBeFocused()
     await expect(trigger).toHaveAttribute('aria-expanded', 'false')
     if (width < 768) {
-      const menu = page.getByRole('button', { name: 'Abrir navegação' })
+      const menu = page.getByRole('button', { name: 'Abrir histórico de chats' })
       await menu.click()
-      await expect(page.getByRole('dialog', { name: 'Navegação' })).toBeVisible()
-      await page.getByRole('button', { name: 'Configurações', exact: true }).click()
+      await expect(page.getByRole('dialog', { name: 'Histórico de conversas' })).toBeVisible()
+      await page.keyboard.press('Escape')
       await expect(menu).toBeFocused()
+      await goTo(page, 'Configurações')
       await expect(page.getByRole('heading', { name: 'Configurações' })).toBeVisible()
     }
     expect(await undersizedTargets(page)).toEqual([])
   })
 }
 
-test('mobile navigation becomes a rail after resizing to tablet', async ({ page }) => {
+test('the open list closes and the bar becomes a rail after resizing to tablet', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Abrir navegação' }).click()
+  await page.getByRole('button', { name: 'Abrir histórico de chats' }).click()
   await page.setViewportSize({ width: 900, height: 768 })
-  await expect(page.getByRole('dialog', { name: 'Navegação' })).toHaveCount(0)
+  await expect(page.getByRole('dialog', { name: 'Histórico de conversas' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Painel lateral', exact: true })).toBeEnabled()
   await page.getByRole('button', { name: 'Painel lateral', exact: true }).click()
   await expect(page.getByRole('dialog', { name: 'Atividade', exact: true })).toBeVisible()
@@ -45,6 +47,7 @@ test('mobile navigation becomes a rail after resizing to tablet', async ({ page 
 test('an unstarted pipeline never invents a current stage after resize', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
+  await goTo(page, 'Pipelines')
   const pipeline = page.getByRole('navigation', { name: 'SDD Pipeline' })
   await expect(pipeline.locator('[aria-current="step"]')).toHaveCount(0)
   await expect(pipeline).toContainText('Nenhum pipeline ativo')
@@ -70,6 +73,7 @@ for (const width of [900, 320]) {
   test(`activity preserves outside focus when desktop shrinks to ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/')
+    await goTo(page, 'Pipelines')
     const pipeline = page.getByRole('navigation', { name: 'SDD Pipeline' })
     await pipeline.focus()
     await page.setViewportSize({ width, height: 900 })

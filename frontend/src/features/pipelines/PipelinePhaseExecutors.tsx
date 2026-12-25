@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { SlidersHorizontal } from 'lucide-react'
+import { StageSeal } from '../../components/StageSeal'
 import { IonPicker, type IonOption } from '../../components/IonPicker'
 import { cliCatalogProblem, errorMessage, isDocumentCLI, type Backend, type BackendOption, type PipelineStage, type ProviderProfile, type StageExecutor } from '../../lib/backend'
 import { useT } from '../../i18n'
@@ -58,6 +59,8 @@ type Props = {
   onExecutorsChange: (update: (current: StageExecutor[]) => StageExecutor[]) => void
   /** The default of Settings, which every phase without a choice of its own follows. */
   defaults: { backendId: string; modelBackendId: string; modelId: string }
+  /** The page of its own: a heading and the list, with nothing to open or close. */
+  asPage?: boolean
   open: boolean
   onToggle: (open: boolean) => void
   /** The phase the open pipeline is in, so it is marked. */
@@ -69,7 +72,7 @@ type Props = {
   onRetry?: () => void
 }
 
-export function PipelinePhaseExecutors({ backend, backends, profiles, workspaceId, executors, onExecutorsChange, defaults, open, onToggle, currentStage, disabled = false, loading = false, loadFailed = false, onRetry }: Props) {
+export function PipelinePhaseExecutors({ backend, backends, profiles, workspaceId, executors, onExecutorsChange, defaults, asPage = false, open, onToggle, currentStage, disabled = false, loading = false, loadFailed = false, onRetry }: Props) {
   const t = useT()
   const phases = phaseText(t)
   const [catalogs, setCatalogs] = useState<Record<string, Catalog>>({})
@@ -164,11 +167,11 @@ export function PipelinePhaseExecutors({ backend, backends, profiles, workspaceI
 
   const count = executors.length
   const unavailable = executors.filter(item => !works(item.stage, item.backendId)).length
-  return <>
-    <details className="phase-executors" open={open} onToggle={event => { if (event.currentTarget.open !== open) onToggle(event.currentTarget.open) }}>
-      <summary><SlidersHorizontal aria-hidden="true" /><strong>{t('Provedor e modelo por fase')}</strong>
+  const state = <>
         <span className="muted">{loadFailed ? t('Escolhas indisponíveis') : loading ? t('Lendo as escolhas…') : count === 0 ? t('Todas seguem o padrão das Configurações') : t('{count} de {total} com escolha própria', { count, total: phaseOrder.length })}</span>
-        {!loadFailed && !loading && unavailable > 0 && <span className="phase-warning">{unavailable === 1 ? t('1 indisponível') : t('{count} indisponíveis', { count: unavailable })}</span>}</summary>
+        {!loadFailed && !loading && unavailable > 0 && <span className="phase-warning">{unavailable === 1 ? t('1 indisponível') : t('{count} indisponíveis', { count: unavailable })}</span>}
+  </>
+  const content = <>
       <p className="muted phase-executors-intro">{t('Cada fase pode usar um provedor de API, o Codex ou o Claude Code, com o modelo que você escolher. Vale para este projeto: o próximo trabalho e as fases que ainda não rodaram usam o que estiver aqui. Fase sem escolha segue o padrão das Configurações.')}</p>
       <ul className="phase-executors-list" aria-label={t('Executor de cada fase')}>{phaseOrder.map(stage => {
         const text = phases[stage], current = chosen(stage), option = current ? optionOf(current.backendId) : undefined
@@ -190,7 +193,7 @@ export function PipelinePhaseExecutors({ backend, backends, profiles, workspaceI
         const defaultServes = !defaultBackend || !profiles || phaseCanUse(stage, defaultBackend, profileOf(defaultBackend.id))
         const redraw = redrawn[stage] ?? 0
         return <li key={stage} className={`phase-row${currentStage === stage ? ' is-current' : ''}`} aria-current={currentStage === stage ? 'step' : undefined}>
-          <div className="phase-row-heading"><strong>{text.label}</strong><span>{text.what}</span></div>
+          <div className="phase-row-heading">{asPage && <StageSeal kind={stage} size={34} />}<strong>{text.label}</strong><span>{text.what}</span></div>
           <IonPicker id={`phase-executor-${stage}`} label={t('Provedor de {phase}', { phase: text.label })} value={current?.backendId ?? ''} onChange={value => chooseExecutor(stage, value)} options={executorOptions} disabled={locked} compact />
           {current && (!option || hasCatalog(current.backendId))
             ? <IonPicker key={`model-${redraw}`} id={`phase-model-${stage}`} label={t('Modelo de {phase}', { phase: text.label })} value={current.modelId} onChange={value => chooseModel(stage, value)} options={modelOptions} required={isCLI} searchable disabled={locked || !stillCan} compact />
@@ -210,7 +213,15 @@ export function PipelinePhaseExecutors({ backend, backends, profiles, workspaceI
           </div>
         </li>
       })}</ul>
-    </details>
+  </>
+  return <>
+    {asPage ? <section className="phase-executors is-page" aria-labelledby="phase-executors-title">
+      <div className="phase-executors-heading"><h2 id="phase-executors-title">{t('Provedor e modelo por fase')}</h2>{state}</div>
+      {content}
+    </section> : <details className="phase-executors" open={open} onToggle={event => { if (event.currentTarget.open !== open) onToggle(event.currentTarget.open) }}>
+      <summary><SlidersHorizontal aria-hidden="true" /><strong>{t('Provedor e modelo por fase')}</strong>{state}</summary>
+      {content}
+    </details>}
     {loadFailed && <div className="phase-load-failure" role="alert"><p className="phase-warning">{t('Não foi possível ler as escolhas por fase. Enquanto isso, Code, QA e PRs partem do padrão das Configurações, e os documentos seguem o que está salvo no servidor.')}</p>{onRetry && <button type="button" className="touch-target text-button" onClick={onRetry}>{t('Tentar de novo')}</button>}</div>}
   </>
 }

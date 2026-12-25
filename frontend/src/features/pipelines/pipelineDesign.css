@@ -32,7 +32,7 @@
 .design-composer-actions > button { flex: none; }
 .design-document { border: 1px solid var(--hairline); border-radius: var(--radius-panel); overflow: clip; }
 .design-document-tabs { display: flex; gap: 2px; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--hairline); overflow-x: auto; scrollbar-width: none; }
-.design-document-tabs > button { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: var(--space-2); min-height: 34px; padding: 0 14px; border-radius: var(--radius-pill); color: var(--text-2); font-size: 13px; font-weight: 500; }
+.design-document-tabs > button { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: var(--space-2); min-height: max(34px, var(--control-inner)); padding: 0 14px; border-radius: var(--radius-pill); color: var(--text-2); font-size: 13px; font-weight: 500; }
 .design-document-tabs > button[aria-selected="true"] { background: var(--surface-2); color: var(--paper); font-weight: 600; }
 .design-document-tabs > button:hover { color: var(--paper); }
 .design-tab-state { color: var(--amber); font-size: 12px; font-weight: 500; }
@@ -78,7 +78,7 @@
 .design-studio-footer { position: sticky; bottom: var(--space-3); z-index: 3; align-items: center; margin-top: var(--space-5); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5); border-radius: 24px; background: var(--surface-1); box-shadow: 0 0 0 1px var(--border), 0 12px 28px -14px var(--shadow); }
 .design-studio-footer p { margin: 0; font-size: 14px; }
 .design-footer-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: end; }
-.design-footer-actions > button { min-height: 40px; }
+.design-footer-actions > button { min-height: max(40px, var(--control)); }
 .design-mobile-tabs { display: none; }
 .design-loading { padding: 24px 0; display: grid; gap: 12px; color: var(--muted); }
 .design-loading div { height: 16px; width: 65%; border-radius: 4px; background: var(--border); }
@@ -146,7 +146,7 @@
 .design-questions-ring { --done: 0%; flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: conic-gradient(var(--mint-fill) var(--done), var(--surface-2) 0); transition: background .3s ease; }
 .design-questions-ring span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--canvas); font-size: 14px; font-weight: 600; }
 .design-questions-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-.design-questions-tab { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 var(--space-3); border-radius: var(--radius-pill); color: var(--text-2); font-size: 13px; font-weight: 500; }
+.design-questions-tab { display: inline-flex; align-items: center; gap: 6px; min-height: var(--control-inner); padding: 0 var(--space-3); border-radius: var(--radius-pill); color: var(--text-2); font-size: 13px; font-weight: 500; }
 .design-questions-tab[aria-selected='true'] { background: var(--surface-2); color: var(--paper); font-weight: 600; }
 .design-questions-tab span { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; display: inline-grid; place-items: center; font-size: 12px; }
 .design-questions-tab span.is-open { background: var(--soft-amber); color: var(--amber); }
@@ -173,7 +173,7 @@
 .design-question-rationale { margin: 0; font-size: 13px; line-height: 1.5; }
 .design-choices { display: flex; flex-wrap: wrap; gap: 6px; }
 .design-choice-wrap { display: contents; }
-.design-choice { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 14px; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--paper); font-size: 13px; font-weight: 500; text-align: left; }
+.design-choice { display: inline-flex; align-items: center; gap: 6px; min-height: var(--control-inner); padding: 4px 14px; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--paper); font-size: 13px; font-weight: 500; text-align: left; }
 .design-choice:hover:not(:disabled) { background: color-mix(in srgb, var(--surface-2) 86%, var(--paper)); }
 .design-choice[aria-pressed='true'] { background: var(--primary); color: var(--on-primary); font-weight: 600; }
 .design-choice:disabled { opacity: .55; cursor: not-allowed; }
@@ -192,7 +192,7 @@
 .design-table th, .design-table td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--hairline); }
 .design-table th { background: var(--surface-1); font-weight: 600; white-space: nowrap; }
 .design-table tr:last-child td { border-bottom: 0; }
-.design-questions-keep-all { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 14px; border-radius: var(--radius-pill); background: var(--surface-1); color: var(--text-2); font-size: 13px; font-weight: 500; }
+.design-questions-keep-all { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: var(--control-inner); padding: 0 14px; border-radius: var(--radius-pill); background: var(--surface-1); color: var(--text-2); font-size: 13px; font-weight: 500; }
 .design-questions-keep-all:hover:not(:disabled) { background: var(--surface-2); color: var(--paper); }
 .design-questions-keep-all:disabled { opacity: .55; cursor: not-allowed; }
 .design-questions-keep-all svg { width: 14px; height: 14px; }

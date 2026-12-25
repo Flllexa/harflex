@@ -218,7 +218,9 @@ describe('durable agent workbench', () => {
     const other = { ...current, id: 'another-session' }
     backend.listSessions = async () => [current, other]
     backend.openSession = async id => id === current.id ? current : other
-    backend.listEvents = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue([])
+    // The chats beside the conversation read a few events for their titles; only the replay itself fails here.
+    let failures = 1
+    backend.listEvents = vi.fn(async (_id: string, _after: number, limit: number) => { if (limit > 12 && failures-- > 0) throw new Error('offline'); return [] })
     render(<App backend={backend} />)
     await startSession(user)
     await screen.findByRole('button', { name: 'Atualizar eventos' })
@@ -270,8 +272,9 @@ describe('durable agent workbench', () => {
     await screen.findByText('Sessão newer-se')
     await act(async () => { resolveOld(older) })
     expect(screen.getByText('Sessão newer-se')).toBeInTheDocument()
-    expect(backend.listEvents).toHaveBeenCalledTimes(1)
-    expect(backend.listEvents).toHaveBeenCalledWith(newer.id, 0, 1000)
+    // Only the newer session is replayed; the list of chats reads its own few events for the titles.
+    const replays = vi.mocked(backend.listEvents).mock.calls.filter(([, , limit]) => limit === 1000)
+    expect(replays).toEqual([[newer.id, 0, 1000]])
   })
   it('allows the first isolated Codex prompt, then offers to continue in a new chat after metadata refresh', async () => {
     const user = userEvent.setup()
@@ -430,7 +433,7 @@ describe('durable agent workbench', () => {
     expect(within(list).getByText('QA · aguardando você')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Pipelines SDD' })).not.toBeInTheDocument()
     await user.click(within(list).getByRole('button', { name: 'Abrir trabalho' }))
-    expect(await screen.findByRole('heading', { name: 'Pipelines SDD' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Crie um TODO com html' })).toBeInTheDocument()
     expect(screen.queryByRole('list', { name: 'Trabalhos' })).not.toBeInTheDocument()
   })
   it('offers the pipeline a chat agent created and opens it on Pipelines', async () => {
@@ -490,7 +493,8 @@ describe('durable agent workbench', () => {
     expect(screen.getByText('Ferramentas de arquivo ficam nesta pasta. Shell e agentes CLI podem acessar recursos permitidos pela sua conta; revise cada aprovação.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
     expect(await screen.findByRole('heading', { name: 'Sessões recentes' })).toBeInTheDocument()
-    expect(await screen.findByText(resumable ? 'Retomável' : 'Somente leitura')).toBeInTheDocument()
+    const recent = within(screen.getByRole('main'))
+    expect(await recent.findByText(resumable ? 'Retomável' : 'Somente leitura')).toBeInTheDocument()
     expect(backend.openSession).not.toHaveBeenCalled()
     await user.click(screen.getByRole('button', { name: 'Abrir histórico' }))
     expect(await screen.findByText('Resposta anterior')).toBeInTheDocument()

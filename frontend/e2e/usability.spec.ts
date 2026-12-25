@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './locale'
+import { destinationControl, destinations, goTo } from './navigation'
 
 async function openProjectAndSession(page: Page) {
   await page.goto('/e2e/fixture.html')
@@ -17,13 +18,16 @@ test('reopens the last project at startup without asking for a folder', async ({
   await expect(page.getByLabel('Caminho da pasta')).toHaveCount(0)
 })
 
-test('all eighteen destinations fit in a 900px window without scrolling the sidebar', async ({ page }) => {
+test('all eighteen destinations are two clicks away in a 900px window, without scrolling a list', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/e2e/fixture.html')
-  const navigation = page.getByRole('navigation', { name: 'Navegação principal' })
-  await expect(navigation.getByRole('button')).toHaveCount(18)
-  expect(await page.locator('#sidebar').evaluate(element => element.scrollHeight <= element.clientHeight)).toBe(true)
-  for (const name of ['Projetos', 'Configurações']) await expect(navigation.getByRole('button', { name })).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button')).toHaveCount(6)
+  expect(destinations).toHaveLength(18)
+  for (const name of destinations) {
+    await goTo(page, name)
+    await expect(destinationControl(page, name)).toBeInViewport({ ratio: 1 })
+    expect(await page.locator('#sidebar').evaluate(element => element.scrollHeight <= element.clientHeight)).toBe(true)
+  }
 })
 
 test.describe('touch devices', () => {
@@ -31,22 +35,24 @@ test.describe('touch devices', () => {
   test('keep 44px navigation targets even on a wide screen', async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 768 })
     await page.goto('/e2e/fixture.html')
-    const heights = await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button').evaluateAll(buttons => buttons.map(button => Math.round(button.getBoundingClientRect().height)))
-    expect(heights.length).toBe(18)
-    expect(Math.min(...heights)).toBeGreaterThanOrEqual(44)
+    for (const name of destinations) {
+      await goTo(page, name)
+      const heights = await page.locator('nav.rail-spaces button, nav.subnav button').evaluateAll(buttons => buttons.map(button => Math.round(button.getBoundingClientRect().height)))
+      expect(heights.length).toBeGreaterThanOrEqual(6)
+      expect(Math.min(...heights)).toBeGreaterThanOrEqual(44)
+    }
   })
 })
 
 test('a new destination starts at its top instead of inheriting the old scroll', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 600 })
   await page.goto('/e2e/fixture.html')
-  const navigation = page.getByRole('navigation', { name: 'Navegação principal' })
-  await navigation.getByRole('button', { name: 'Configurações' }).click()
+  await goTo(page, 'Configurações')
   await expect(page.getByRole('heading', { name: 'Configurações do Harflex' })).toBeVisible()
   const area = page.locator('#work-area')
   await area.evaluate(element => { element.scrollTop = element.scrollHeight })
   expect(await area.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-  await navigation.getByRole('button', { name: 'Logs' }).click()
+  await goTo(page, 'Logs')
   await expect(page.getByRole('heading', { name: 'Logs e auditoria' })).toBeVisible()
   expect(await area.evaluate(element => element.scrollTop)).toBe(0)
 })
@@ -84,9 +90,9 @@ for (const width of [768, 1024, 1440]) {
       return box.width > 0 && box.height > 0 && box.top < 50 && !element.closest('.skip-link') && !element.closest('[aria-hidden="true"]')
     }).map(element => `${element.tagName.toLowerCase()}:${(element.getAttribute('aria-label') || element.textContent || '').trim().slice(0, 30)}`))
     expect(inside).toEqual([])
-    // On macOS the sidebar brand clears the traffic lights, and the sidebar still fits.
+    // On macOS the name in the window's strip starts after the traffic lights, and the sidebar still fits.
     const brand = await page.locator('.brand-word').boundingBox()
-    expect(brand!.y).toBeGreaterThanOrEqual(38)
+    expect(brand!.x).toBeGreaterThanOrEqual(80)
     if (width >= 1024) expect(await page.locator('#sidebar').evaluate(element => element.scrollHeight <= element.clientHeight)).toBe(true)
   })
 }

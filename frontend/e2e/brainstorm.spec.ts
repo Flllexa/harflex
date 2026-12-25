@@ -1,12 +1,11 @@
 import { expect, test, type Page } from './locale'
+import { goTo } from './navigation'
 
 const fixtureKey = 'harflex:conversational-design'
 async function openProject(page: Page) {
   await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/faturas')
   await page.getByRole('button', { name: 'Abrir projeto' }).click()
-  const menu = page.getByRole('button', { name: 'Abrir navegação' })
-  if (await menu.isVisible()) await menu.click()
-  await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Pipelines' }).click()
+  await goTo(page, 'Pipelines')
   const activity = page.getByRole('button', { name: 'Painel lateral', exact: true })
   if (await activity.getAttribute('aria-expanded') === 'true') await activity.click()
 }

@@ -1,4 +1,5 @@
 import { expect, test } from './locale'
+import { goTo } from './navigation'
 
 for (const width of [320, 1440]) {
   test(`MCP requires explicit connection and lists tools at ${width}px`, async ({ page }, info) => {
@@ -6,8 +7,7 @@ for (const width of [320, 1440]) {
     await page.goto('/e2e/fixture.html?scenario=mcp')
     await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
     await page.getByRole('button', { name: 'Abrir projeto' }).click()
-    if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'MCP Servers' }).click()
+    await goTo(page, 'MCP Servers')
     await page.getByLabel('Nome do servidor').fill('Docs')
     await page.getByLabel('URL do servidor').fill('http://127.0.0.1:3333/mcp')
     await page.getByRole('button', { name: 'Salvar servidor' }).click()
@@ -28,8 +28,7 @@ for (const width of [320, 768, 1024, 1440]) {
     await page.goto('/e2e/fixture.html?scenario=mcp')
     await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
     await page.getByRole('button', { name: 'Abrir projeto' }).click()
-    if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'MCP Servers' }).click()
+    await goTo(page, 'MCP Servers')
     await page.getByTestId('picker-mcp-transport').getByRole('button').click()
     await page.screenshot({ path: info.outputPath(`mcp-picker-open-${width}.png`), fullPage: true })
     await page.getByRole('option', { name: 'Processo local (stdio)' }).click()
@@ -60,8 +59,7 @@ for (const width of [320, 768, 1440]) {
     await page.goto('/e2e/fixture.html?scenario=mcp')
     await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
     await page.getByRole('button', { name: 'Abrir projeto' }).click()
-    if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'MCP Servers' }).click()
+    await goTo(page, 'MCP Servers')
 
     await expect(page.getByRole('heading', { name: 'Servidores prontos' })).toBeVisible()
     const github = page.getByRole('listitem', { name: 'GitHub' })

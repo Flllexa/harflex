@@ -14,7 +14,7 @@ async function openProject(page: Page, view: string) {
 
 async function openPipelines(page: Page) {
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Pipelines' }).click()
-  await expect(page.getByRole('heading', { name: 'Pipelines SDD' })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'SDD Pipeline' })).toBeVisible()
 }
 
 // The stage's bench, scrolled so its header (or the part worth showing) sits under the stage bar.

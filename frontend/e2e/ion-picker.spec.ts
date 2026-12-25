@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './locale'
+import { goTo } from './navigation'
 
 async function settleScroll(page: Page) {
   await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
@@ -10,8 +11,7 @@ for (const width of [320, 768, 900, 1024, 1440]) {
     await page.goto('/e2e/fixture.html?scenario=settings')
     await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
     await page.getByRole('button', { name: 'Abrir projeto' }).click()
-    if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Configurações' }).click()
+    await goTo(page, 'Configurações')
     const opener = page.getByRole('button', { name: 'Adicionar provedor' })
     await opener.click()
     const dialog = page.getByRole('dialog', { name: 'Configurar provedor' })
@@ -19,11 +19,11 @@ for (const width of [320, 768, 900, 1024, 1440]) {
     await expect(trigger).toHaveAccessibleName(/Tipo de provedor/)
     await trigger.scrollIntoViewIfNeeded()
     await settleScroll(page)
-    expect((await trigger.boundingBox())?.height).toBe(48)
+    expect((await trigger.boundingBox())?.height).toBe(44)
     await trigger.click()
     const list = page.getByRole('listbox')
     await expect(list).toBeVisible()
-    expect((await page.getByRole('option', { name: 'LM Studio local' }).boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44)
+    expect((await page.getByRole('option', { name: 'LM Studio local' }).boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(width < 768 ? 44 : 32)
     const popover = page.locator('[data-ion-picker-popover]')
     const bounds = await popover.boundingBox()
     expect(bounds).not.toBeNull()
@@ -65,8 +65,7 @@ test('long timezone search retains only chosen value at 320px and reduced motion
   await page.goto('/e2e/fixture.html?scenario=schedules')
   await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
   await page.getByRole('button', { name: 'Abrir projeto' }).click()
-  await page.getByRole('button', { name: 'Abrir navegação' }).click()
-  await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Agendamentos' }).click()
+  await goTo(page, 'Agendamentos')
   const search = page.getByTestId('picker-schedule-timezone').getByRole('combobox')
   await search.scrollIntoViewIfNeeded()
   await settleScroll(page)
@@ -135,7 +134,7 @@ for (const width of [320, 1024]) {
     })
     expect(focus.groupOutlineStyle).toBe('solid')
     expect(focus.groupOutlineWidth).toBe('2px')
-    expect(focus.groupOutlineColor).toBe('rgb(92, 242, 166)')
+    expect(focus.groupOutlineColor).toBe('rgb(110, 231, 171)')
     expect(focus.inputOutlineWidth).toBe('0px')
     await page.screenshot({ path: info.outputPath(`ion-picker-single-focus-${width}.png`) })
   })

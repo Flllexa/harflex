@@ -68,9 +68,9 @@ test('provider modal traps focus, isolates the shell and restores its trigger', 
   await page.keyboard.press('Shift+Tab')
   await expect(last).toBeFocused()
   expect(await page.locator('#root').evaluate(element => (element as HTMLElement).inert)).toBe(true)
-  await page.locator('.activity-toggle').evaluate(element => (element as HTMLElement).focus())
+  await page.locator('.side-panel-toggle').evaluate(element => (element as HTMLElement).focus())
   await expect(last).toBeFocused()
-  const backgroundTarget = page.locator('.activity-toggle')
+  const backgroundTarget = page.locator('.side-panel-toggle')
   expect(await backgroundTarget.evaluate(element => {
     const box = element.getBoundingClientRect()
     return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === element

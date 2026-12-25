@@ -16,7 +16,6 @@ async function releaseStreaming(page: Page) {
   })
 }
 async function layout(page: Page, width: number) {
-  await page.getByRole('navigation', { name: 'SDD Pipeline' }).scrollIntoViewIfNeeded()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
   expect(await undersizedTargets(page)).toEqual([])
   await expect(page.getByRole('navigation', { name: 'SDD Pipeline' }).locator('[aria-current="step"]')).toHaveCount(0)
@@ -67,7 +66,7 @@ for (const viewport of viewports) {
     // Stable synthetic journal survives browser reload; reopening replays it.
     await page.reload()
     await open(page)
-    await page.getByRole('button', { name: 'Abrir histórico' }).click()
+    await page.getByRole('button', { name: 'Abrir histórico', exact: true }).click()
     await expect(page.getByRole('status')).toContainText('Concluído')
     await page.getByRole('tab', { name: 'Artefatos' }).click()
     await expect(page.getByRole('region', { name: 'Diff de notes.md' })).toContainText('+olá')

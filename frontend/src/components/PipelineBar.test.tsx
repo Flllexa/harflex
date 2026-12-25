@@ -91,13 +91,13 @@ it('says the Coder is waiting for an answer, not for a check, when its run ended
   expect(stageProgress('code', 'Code', ended, { ...coder('questions'), sessionId: 'older' })?.text).toBe('Executado · verificar')
 })
 
-it('shows every stage name and the now card', () => {
+it('shows every stage name and what comes next', () => {
   const planning: Pipeline = { ...designPipeline(), currentStage: 'plan', stageStatus: { discovery: 'completed', spec: 'completed', brainstorm: 'completed', plan: 'active', code: 'pending', eval: 'pending', prs: 'pending' } }
   const { container } = render(<PipelineBar pipeline={planning} onViewStage={() => undefined} />)
   const line = container.querySelector('.pipeline-line')!
   expect([...line.querySelectorAll('li strong')].map(name => name.textContent)).toEqual(['Discovery', 'SPEC', 'Brainstorm', 'Plan', 'Code', 'QA', 'PRs'])
   expect(within(line as HTMLElement).getByRole('button', { name: 'Ver Plan e sua atividade' }).closest('li')).toHaveAttribute('aria-current', 'step')
-  expect(container.querySelector('.pipeline-now')).toHaveTextContent('Plan · Em andamento · depois: aprovar e ir para o Code')
+  expect(container.querySelector('.pipeline-now')).toHaveTextContent('Depois: aprovar e ir para o Code')
 })
 
 it('names markers for screen readers in the grouped form', () => {

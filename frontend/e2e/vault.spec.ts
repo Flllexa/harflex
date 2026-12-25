@@ -1,4 +1,5 @@
 import { expect, test } from './locale'
+import { goTo } from './navigation'
 
 for (const width of [320, 1440]) {
   test(`vault shows references and owner actions at ${width}px`, async ({ page }, info) => {
@@ -6,8 +7,7 @@ for (const width of [320, 1440]) {
     await page.goto('/e2e/fixture.html?scenario=vault')
     await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
     await page.getByRole('button', { name: 'Abrir projeto' }).click()
-    if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Vault' }).click()
+    await goTo(page, 'Vault')
     await expect(page.getByRole('heading', { name: 'Vault de referências' })).toBeVisible()
     await expect(page.getByText('2 referência(s) de credencial cadastrada(s)')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)

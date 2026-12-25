@@ -2,6 +2,8 @@ import { act, render, screen, within, cleanup, waitFor } from '@testing-library/
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { spaceOf } from '../components/navigation'
+import { goTo } from '../test/navigate'
 import { createFakeBackend } from '../test/fakeBackend'
 import { designPipeline, installPipelineDesignFixture } from '../test/pipelineDesignFixture'
 import type { MCPServer, Pipeline, Session } from '../lib/backend'
@@ -35,7 +37,7 @@ describe('Harflex control room', () => {
     render(<App backend={backend} />)
     await user.type(await screen.findByLabelText('Caminho da pasta'), '/Users/dev/api-faturas')
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Pipelines' }))
+    await goTo(user, 'Pipelines')
     await screen.findByRole('heading', { name: 'Preparar trabalho' })
     await waitFor(() => expect(screen.getByRole('button', { name: 'Painel lateral' })).toHaveAttribute('aria-expanded', 'false'))
     await user.click(screen.getByRole('button', { name: 'Painel lateral' }))
@@ -103,7 +105,7 @@ describe('Harflex control room', () => {
     render(<App backend={backend} />)
     await user.type(await screen.findByLabelText('Caminho da pasta'), '/Users/dev/api-faturas')
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'MCP Servers' }))
+    await goTo(user, 'MCP Servers')
     expect(await screen.findByRole('heading', { name: 'Servidores MCP' })).toBeInTheDocument()
     await user.type(screen.getByLabelText('Nome do servidor'), 'Docs')
     await user.type(screen.getByLabelText('URL do servidor'), 'http://127.0.0.1:3333/mcp')
@@ -125,7 +127,7 @@ describe('Harflex control room', () => {
     render(<App backend={backend} />)
     await user.type(await screen.findByLabelText('Caminho da pasta'), '/Users/dev/api-faturas')
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Agentes' }))
+    await goTo(user, 'Agentes')
     await user.type(screen.getByLabelText('Nome do agente'), 'Pesquisa')
     await user.type(screen.getByLabelText('Instruções do agente'), 'Busque a documentação')
     await user.click(await screen.findByLabelText('Docs · search'))
@@ -143,7 +145,7 @@ describe('Harflex control room', () => {
     render(<App backend={backend} />)
     await user.type(await screen.findByLabelText('Caminho da pasta'), '/Users/dev/api-faturas')
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Skills' }))
+    await goTo(user, 'Skills')
     expect(await screen.findByRole('heading', { name: 'Skills' })).toBeInTheDocument()
     await user.type(screen.getByLabelText('Nome da skill'), 'Revisão')
     await user.type(screen.getByLabelText('Instruções da skill'), 'Revise testes')
@@ -164,7 +166,7 @@ describe('Harflex control room', () => {
     render(<App backend={backend} />)
     await user.type(await screen.findByLabelText('Caminho da pasta'), '/Users/dev/api-faturas')
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Skills' }))
+    await goTo(user, 'Skills')
     await user.click(await screen.findByRole('button', { name: 'Escolher arquivo' }))
     expect(pickSkillFile).toHaveBeenCalledOnce()
     await user.click(screen.getByRole('button', { name: 'Importar skill' }))
@@ -187,7 +189,7 @@ describe('Harflex control room', () => {
     render(<App backend={backend} />)
     await user.type(await screen.findByLabelText('Caminho da pasta'), '/Users/dev/api-faturas')
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Workflows' }))
+    await goTo(user, 'Workflows')
     expect(await screen.findByRole('heading', { name: 'Workflows locais' })).toBeInTheDocument()
     await user.type(screen.getByLabelText('Nome do workflow'), 'Revisar código')
     await user.type(screen.getByLabelText('Nome da etapa 1'), 'Revisar')
@@ -215,20 +217,19 @@ describe('Harflex control room', () => {
     render(<App backend={backend} />)
     await user.type(await screen.findByLabelText('Caminho da pasta'), '/Users/dev/api-faturas')
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
-    const navigation = within(screen.getByRole('navigation', { name: 'Navegação principal' }))
-    await user.click(navigation.getByRole('button', { name: 'Workflows' }))
+    await goTo(user, 'Workflows')
     expect(await screen.findByText('Pausado')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Abrir sessão da etapa' }))
-    await user.click(navigation.getByRole('button', { name: 'Workflows' }))
+    await goTo(user, 'Workflows')
     expect(await screen.findByRole('checkbox', { name: /Revisei o histórico da sessão/ })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Confirmar decisão' })).toBeDisabled()
     replayFails = false
     await user.click(screen.getByRole('button', { name: 'Abrir sessão da etapa' }))
-    await user.click(navigation.getByRole('button', { name: 'Workflows' }))
+    await goTo(user, 'Workflows')
     expect(await screen.findByRole('checkbox', { name: /Revisei o histórico da sessão/ })).toBeEnabled()
     replayFails = true
     await user.click(screen.getByRole('button', { name: 'Abrir sessão da etapa' }))
-    await user.click(navigation.getByRole('button', { name: 'Workflows' }))
+    await goTo(user, 'Workflows')
     expect(await screen.findByRole('checkbox', { name: /Revisei o histórico da sessão/ })).toBeDisabled()
   })
   it('delegates a task from an open session to a saved subagent', async () => {
@@ -245,7 +246,7 @@ describe('Harflex control room', () => {
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
     await startFreeSession(user)
     await screen.findByLabelText('Mensagem')
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Agentes' }))
+    await goTo(user, 'Agentes')
     await user.click(await screen.findByRole('button', { name: 'Delegar a Revisor' }))
     await user.type(screen.getByLabelText('Tarefa para Revisor'), 'Revise os testes')
     await user.click(screen.getByRole('button', { name: 'Iniciar subagente' }))
@@ -265,7 +266,7 @@ describe('Harflex control room', () => {
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
     await startFreeSession(user)
     await screen.findByLabelText('Mensagem')
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Agentes' }))
+    await goTo(user, 'Agentes')
     await user.click(await screen.findByRole('button', { name: 'Delegar a Revisor' }))
     await user.type(screen.getByLabelText('Tarefa para Revisor'), 'Revise os testes')
     await user.click(screen.getByRole('button', { name: 'Iniciar subagente' }))
@@ -288,7 +289,7 @@ describe('Harflex control room', () => {
     render(<App backend={backend} />)
     await user.type(await screen.findByLabelText('Caminho da pasta'), '/Users/dev/api-faturas')
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Agentes' }))
+    await goTo(user, 'Agentes')
     expect(await screen.findByRole('heading', { name: 'Agentes locais' })).toBeInTheDocument()
     await user.type(screen.getByLabelText('Nome do agente'), 'Analista')
     await user.type(screen.getByLabelText('Instruções do agente'), 'Leia antes de responder')
@@ -310,7 +311,7 @@ describe('Harflex control room', () => {
     render(<App backend={backend} />)
     await user.type(await screen.findByLabelText('Caminho da pasta'), '/Users/dev/api-faturas')
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Pipelines' }))
+    await goTo(user, 'Pipelines')
     expect(await screen.findByRole('heading', { name: 'Artefatos salvos' })).toBeInTheDocument()
     expect(screen.getByText('{"passed":true,"findings":[]}')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Ver SPEC' }))
@@ -335,7 +336,7 @@ describe('Harflex control room', () => {
     render(<App backend={backend} />)
     await user.type(await screen.findByLabelText('Caminho da pasta'), '/Users/dev/api-faturas')
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Pipelines' }))
+    await goTo(user, 'Pipelines')
     // The person closed the side panel earlier: starting the Coder opens it on Activity, to follow the run.
     const panelToggle = screen.getByRole('button', { name: 'Painel lateral' })
     if (panelToggle.getAttribute('aria-expanded') === 'true') await user.click(panelToggle)
@@ -362,7 +363,7 @@ describe('Harflex control room', () => {
     render(<App backend={backend} />)
     await user.type(await screen.findByLabelText('Caminho da pasta'), '/Users/dev/api-faturas')
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Pipelines' }))
+    await goTo(user, 'Pipelines')
     const panelToggle = screen.getByRole('button', { name: 'Painel lateral' })
     if (panelToggle.getAttribute('aria-expanded') === 'true') await user.click(panelToggle)
     const talk = await screen.findByRole('region', { name: 'O Coder tem perguntas' })
@@ -386,8 +387,8 @@ describe('Harflex control room', () => {
     render(<App backend={backend} />)
     await user.type(await screen.findByLabelText('Caminho da pasta'), '/Users/dev/api-faturas')
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Pipelines' }))
-    expect(await screen.findByRole('heading', { name: 'Pipelines SDD' })).toBeInTheDocument()
+    await goTo(user, 'Pipelines')
+    expect(await screen.findByRole('heading', { name: 'Novo pipeline' })).toBeInTheDocument()
     await user.type(screen.getByLabelText('Discovery'), 'Adicionar CSV')
     await user.click(screen.getByRole('button', { name: 'Criar pipeline' }))
     expect(createAuthoringPipeline).toHaveBeenCalledWith(expect.objectContaining({ workspaceId: 'workspace-1', discovery: 'Adicionar CSV' }))
@@ -404,7 +405,7 @@ describe('Harflex control room', () => {
     render(<App backend={backend} />)
     await user.type(await screen.findByLabelText('Caminho da pasta'), '/Users/dev/api-faturas')
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Repositórios' }))
+    await goTo(user, 'Repositórios')
     expect(await screen.findByRole('heading', { name: 'Repositório Git' })).toBeInTheDocument()
     expect(screen.getByText('feature/export')).toBeInTheDocument()
     expect(screen.getByText('new.go')).toBeInTheDocument()
@@ -440,7 +441,7 @@ describe('Harflex control room', () => {
     render(<App backend={backend} />)
     await user.type(await screen.findByLabelText('Caminho da pasta'), '/Users/dev/api-faturas')
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Logs' }))
+    await goTo(user, 'Logs')
     expect(await screen.findByRole('heading', { name: 'Logs e auditoria' })).toBeInTheDocument()
     expect(within(screen.getByRole('table', { name: 'Índice de eventos persistidos' })).getByText('run.started')).toBeInTheDocument()
     await user.type(within(screen.getByTestId('picker-logs-event-type')).getByRole('combobox'), 'run.failed')
@@ -460,7 +461,7 @@ describe('Harflex control room', () => {
       setWorkspaceProfile: async (_workspaceId: string, _profile: string) => ({ id: 'workspace-1', path: '/Users/dev/api-faturas', profile: 'ask' }),
     })
     render(<App backend={backend} />)
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Configurações' }))
+    await goTo(user, 'Configurações')
     expect(await screen.findByRole('heading', { name: 'Configurações do Harflex' })).toBeInTheDocument()
     expect(screen.getByText('modelo-local')).toBeInTheDocument()
     expect(screen.getByText('https://api.openai.com/v1')).toBeInTheDocument()
@@ -477,7 +478,7 @@ describe('Harflex control room', () => {
     const { backend } = createFakeBackend()
     backend.listProviderProfiles = async () => [{ id: 'legacy', name: 'Legado', kind: 'openai_compatible', providerType: 'generic', baseUrl: 'http://legacy.example/v1', model: 'old', hasCredential: true, endpointBlocked: true, updatedAt: '2026-09-25T10:00:00Z' }]
     render(<App backend={backend} />)
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Configurações' }))
+    await goTo(user, 'Configurações')
     expect(await screen.findByText('HTTPS necessário')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Editar Legado' }))
     expect(screen.getByRole('dialog', { name: 'Editar provedor' })).toBeInTheDocument()
@@ -508,9 +509,9 @@ describe('Harflex control room', () => {
     // The saved project already reopened at startup; the catalog still lists it and can reopen it.
     await waitFor(() => expect(openWorkspace).toHaveBeenCalledTimes(1))
     openWorkspace.mockClear()
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Projetos' }))
+    await goTo(user, 'Projetos')
     expect(await screen.findByRole('heading', { name: 'Projetos locais' })).toBeInTheDocument()
-    expect(await screen.findByText('/Users/dev/api-faturas', { selector: '.project-card-path' })).toBeInTheDocument()
+    expect(await screen.findByText('/Users/dev/api-faturas', { selector: '.project-row-path' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Abrir api-faturas' }))
     expect(openWorkspace).toHaveBeenCalledWith('/Users/dev/api-faturas')
     expect(await screen.findByRole('heading', { name: 'Começar pelo SDD' })).toBeInTheDocument()
@@ -534,7 +535,7 @@ describe('Harflex control room', () => {
     // The archived project was opened most recently, but startup skips it.
     await waitFor(() => expect(openWorkspace).toHaveBeenCalledWith('/Users/dev/api-faturas'))
     expect(openWorkspace).not.toHaveBeenCalledWith('/Users/dev/legado')
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Projetos' }))
+    await goTo(user, 'Projetos')
     expect(await screen.findByRole('button', { name: 'Abrir api-faturas' })).toBeInTheDocument()
     expect(screen.queryByText('/Users/dev/legado')).not.toBeInTheDocument()
 
@@ -554,14 +555,19 @@ describe('Harflex control room', () => {
   it('explains a missing project directory and recovers a failed catalog load', async () => {
     const user = userEvent.setup()
     const { backend } = createFakeBackend()
-    backend.listWorkspaces = vi.fn()
-      .mockResolvedValueOnce([]) // startup finds no project to reopen
-      .mockRejectedValueOnce(new Error('private database path'))
-      .mockResolvedValue([{ id: 'missing', path: '/Users/dev/moved-project', profile: 'ask', available: false }])
+    // Startup finds no project to reopen; then the catalog fails, for the page and for the list beside it.
+    let catalog: 'empty' | 'failing' | 'ready' = 'empty'
+    backend.listWorkspaces = vi.fn(async () => {
+      if (catalog === 'failing') throw new Error('private database path')
+      return catalog === 'empty' ? [] : [{ id: 'missing', path: '/Users/dev/moved-project', profile: 'ask' as const, available: false }]
+    })
     render(<App backend={backend} />)
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Projetos' }))
+    await screen.findByLabelText('Caminho da pasta')
+    catalog = 'failing'
+    await goTo(user, 'Projetos')
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar os projetos.')
     expect(screen.queryByText('private database path')).not.toBeInTheDocument()
+    catalog = 'ready'
     await user.click(screen.getByRole('button', { name: 'Tentar novamente' }))
     expect(await screen.findByText('/Users/dev/moved-project')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Abrir moved-project' })).toBeDisabled()
@@ -614,10 +620,10 @@ describe('Harflex control room', () => {
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
     await startFreeSession(user)
     await user.type(await screen.findByLabelText('Mensagem'), 'Rascunho preservado')
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Projetos' }))
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Conversas' }))
+    await goTo(user, 'Projetos')
+    await goTo(user, 'Conversas')
     expect(screen.getByLabelText('Mensagem')).toHaveValue('Rascunho preservado')
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Projetos' }))
+    await goTo(user, 'Projetos')
     await user.type(await screen.findByLabelText('Caminho da pasta'), '/Users/dev/another-project')
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
     // Nothing blocks the switch: the draft waits with its chat.
@@ -649,7 +655,7 @@ describe('Harflex control room', () => {
     await user.type(await screen.findByLabelText('Caminho da pasta'), '/Users/dev/api-faturas')
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
     await user.click(screen.getByRole('button', { name: 'Novo trabalho' }))
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Conversas' }))
+    await goTo(user, 'Conversas')
 
     expect(screen.queryByLabelText('Pedido anterior · rascunho')).not.toBeInTheDocument()
   })
@@ -679,11 +685,15 @@ describe('Harflex control room', () => {
     expect(screen.queryByText(/Cancele ou conclua a execução atual/)).not.toBeInTheDocument()
   })
 
-  it('exposes all navigation destinations as keyboard controls and the new work action', () => {
+  it('exposes all navigation destinations as keyboard controls and the new work action', async () => {
+    const user = userEvent.setup()
     render(<App />)
-    const navigation = screen.getByRole('navigation', { name: 'Navegação principal' })
-    for (const name of ['Projetos', 'Conversas', 'Agentes', 'Skills', 'MCP Servers', 'Agendamentos', 'Conhecimento', 'Canais', 'Pipelines', 'Workflows', 'Repositórios', 'Diagnóstico', 'Logs', 'Custos e execução', 'Vault', 'Configurações']) {
-      expect(within(navigation).getByRole('button', { name })).toHaveClass('touch-target')
+    for (const name of ['Projetos', 'Conversas', 'Agentes', 'Skills', 'MCP Servers', 'Agendamentos', 'Conhecimento', 'Canais', 'Pipelines', 'Workflows', 'Repositórios', 'Diagnóstico', 'Logs', 'Custos e execução', 'Vault', 'Configurações'] as const) {
+      await goTo(user, name)
+      const space = spaceOf(name)
+      const page = within(screen.getByRole('navigation', { name: space.items.length > 1 ? space.space : 'Navegação principal' })).getByRole('button', { name })
+      expect(page).toHaveClass('touch-target')
+      expect(page).toHaveAttribute('aria-current', 'page')
     }
     expect(screen.getByRole('button', { name: 'Novo trabalho' })).toHaveClass('touch-target')
   })
@@ -692,15 +702,16 @@ describe('Harflex control room', () => {
     const user = userEvent.setup()
     const { backend } = createFakeBackend()
     render(<App backend={backend} />)
-    const navigation = screen.getByRole('navigation', { name: 'Navegação principal' })
-    for (const name of ['Projetos', 'Conversas', 'Agentes', 'Skills', 'MCP Servers', 'Agendamentos', 'Conhecimento', 'Canais', 'Pipelines', 'Workflows', 'Repositórios', 'Diagnóstico', 'Logs', 'Custos e execução', 'Vault', 'Configurações']) {
-      await user.click(within(navigation).getByRole('button', { name }))
+    for (const name of ['Projetos', 'Conversas', 'Agentes', 'Skills', 'MCP Servers', 'Agendamentos', 'Conhecimento', 'Canais', 'Pipelines', 'Workflows', 'Repositórios', 'Diagnóstico', 'Logs', 'Custos e execução', 'Vault', 'Configurações'] as const) {
+      await goTo(user, name)
       expect(document.querySelector('.destination-failure')).toBeNull()
     }
   })
 
-  it('shows seven ordered pipeline stages without inventing progress', () => {
+  it('shows seven ordered pipeline stages without inventing progress', async () => {
+    const user = userEvent.setup()
     render(<App />)
+    await goTo(user, 'Pipelines')
     const pipeline = screen.getByRole('navigation', { name: 'SDD Pipeline' })
     const stages = within(pipeline).getAllByRole('listitem')
     expect(stages).toHaveLength(7)
@@ -717,7 +728,6 @@ describe('Harflex control room', () => {
     expect(screen.getByRole('banner')).toBeInTheDocument()
     expect(screen.getByRole('main', { name: 'Área de trabalho' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'api-faturas' })).toBeInTheDocument()
-    expect(screen.getByText('Local')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Conversa' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByText('Projeto de exemplo')).toBeInTheDocument()
     expect(screen.queryByText(/Greet|Listening for Time|Wails \+/)).not.toBeInTheDocument()
@@ -794,7 +804,7 @@ describe('Harflex control room', () => {
     render(<App backend={backend} />)
     await user.type(await screen.findByLabelText('Caminho da pasta'), '/Users/dev/api-faturas')
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Pipelines' }))
+    await goTo(user, 'Pipelines')
     await screen.findByRole('heading', { name: 'Preparar trabalho' })
     const modes = screen.getByRole('group', { name: 'Modo de uso' })
     await user.click(within(modes).getByRole('button', { name: 'Casual' }))
@@ -812,7 +822,7 @@ describe('Harflex control room', () => {
     render(<StrictMode><App backend={backend} /></StrictMode>)
     await user.type(await screen.findByLabelText('Caminho da pasta'), '/Users/dev/api-faturas')
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Pipelines' }))
+    await goTo(user, 'Pipelines')
     await user.click(await screen.findByRole('button', { name: 'Novo pipeline' }))
     await user.type(screen.getByLabelText('Discovery', { exact: true }), 'Meu Discovery ainda não enviado')
     const modes = screen.getByRole('group', { name: 'Modo de uso' })
@@ -832,7 +842,7 @@ describe('Harflex control room', () => {
     render(<App backend={backend} />)
     await user.type(await screen.findByLabelText('Caminho da pasta'), '/Users/dev/api-faturas')
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Pipelines' }))
+    await goTo(user, 'Pipelines')
     await user.click(await screen.findByRole('button', { name: 'Novo pipeline' }))
     await user.type(screen.getByLabelText('Discovery', { exact: true }), 'Discovery com resposta pendente')
     await user.click(screen.getByRole('button', { name: 'Criar pipeline' }))
@@ -894,7 +904,8 @@ describe('Harflex control room', () => {
     await waitFor(() => expect(createDirectSession).toHaveBeenCalledWith({ workspaceId: 'workspace-1', backendId: 'local', reason: 'Conversa livre no modo Casual' }))
     expect(await screen.findByLabelText('Mensagem')).toBeInTheDocument()
     await waitFor(() => expect(prompt).toHaveBeenCalledWith('session-1', 'Criar um TODO em TypeScript'))
-    expect(await screen.findByText('Criar um TODO em TypeScript')).toBeInTheDocument()
+    // The conversation shows it; the list beside it takes its title from the same message.
+    expect(await within(screen.getByRole('main')).findByText('Criar um TODO em TypeScript', { selector: '.turn *' })).toBeInTheDocument()
   })
 
   it('recovers a failed read-only chat into a new Casual chat with its last request prefilled', async () => {

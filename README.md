@@ -288,4 +288,4 @@ Demo pipeline and activity data and fixtures do not represent real cost, status,
 
 ## Attribution
 
-See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Interface fonts are system font stacks; Mona Sans and Commit Mono are not distributed in this foundation. DESIGN.md and its sidecar record the visual system as implemented.
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The interface ships with Geist and Geist Mono (SIL Open Font License 1.1), with the system fonts behind them. DESIGN.md records the visual system as implemented.

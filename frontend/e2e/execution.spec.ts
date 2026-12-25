@@ -1,4 +1,5 @@
 import { expect, test } from './locale'
+import { goTo } from './navigation'
 
 for (const width of [320, 1440]) {
   test(`execution profile shows journal evidence at ${width}px`, async ({ page }, info) => {
@@ -6,8 +7,7 @@ for (const width of [320, 1440]) {
     await page.goto('/e2e/fixture.html?scenario=execution')
     await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
     await page.getByRole('button', { name: 'Abrir projeto' }).click()
-    if (width < 768) await page.getByRole('button', { name: 'Abrir navegação' }).click()
-    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Custos e execução' }).click()
+    await goTo(page, 'Custos e execução')
     await expect(page.getByRole('heading', { name: 'Custos e execução' })).toBeVisible()
     await expect(page.getByText('120', { exact: true })).toBeVisible()
     await expect(page.getByText('Custo não informado')).toBeVisible()

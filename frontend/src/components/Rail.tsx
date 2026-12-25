@@ -17,11 +17,11 @@ type Props = {
 export function Rail({ current, onSelect, onNewWork, attention = {}, actions }: Props) {
   const t = useT()
   return <div className="rail">
-    <button type="button" className="rail-new" aria-label={t('Novo trabalho')} title={t('Novo trabalho')} onClick={onNewWork}><Plus aria-hidden="true" /></button>
+    <button type="button" className="touch-target rail-new" aria-label={t('Novo trabalho')} title={t('Novo trabalho')} onClick={onNewWork}><Plus aria-hidden="true" /></button>
     <nav className="rail-spaces" aria-label={t('Navegação principal')}>
       {spaces.map(space => {
         const waiting = attention[space.space]
-        return <button key={space.space} type="button" className="rail-item" aria-current={space.space === current ? (space.items.length === 1 ? 'page' : 'true') : undefined} aria-describedby={waiting ? `rail-waiting-${space.space}` : undefined} title={waiting} onClick={() => onSelect(space)}>
+        return <button key={space.space} type="button" className="touch-target rail-item" aria-current={space.space === current ? (space.items.length === 1 ? 'page' : 'true') : undefined} aria-describedby={waiting ? `rail-waiting-${space.space}` : undefined} title={waiting} onClick={() => onSelect(space)}>
           <space.Icon aria-hidden="true" /><span>{t(space.space)}</span>
           {waiting && <i className="rail-attention" aria-hidden="true" />}
         </button>

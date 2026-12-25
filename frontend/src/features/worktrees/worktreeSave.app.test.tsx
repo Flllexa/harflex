@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../../app/App'
 import type { Backend, ModelCatalogResult, Worktree } from '../../lib/backend'
+import { goTo } from '../../test/navigate'
 import { createFakeBackend, sessionMetadata } from '../../test/fakeBackend'
 import { installWorktrees, lockedWorktree, mainWorktree, pendingWorktree, worktreeItem, worktreeRoot } from '../../test/worktreeFixture'
 
@@ -33,7 +34,7 @@ async function openProject(user: ReturnType<typeof userEvent.setup>, path: strin
 }
 
 async function openWorktreesPage(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Worktrees' }))
+  await goTo(user, 'Worktrees')
   await screen.findByRole('heading', { name: 'Worktrees' })
 }
 
@@ -271,7 +272,7 @@ describe('worktree save with the assistant', () => {
     expect(await screen.findByRole('alert', { name: 'Salvamento do worktree' })).toHaveTextContent('Nada foi excluído.')
 
     // Another project is open: the notice is about a different repository, so it is not shown there.
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Projetos' }))
+    await goTo(user, 'Projetos')
     await user.clear(await screen.findByLabelText('Caminho da pasta'))
     await user.type(screen.getByLabelText('Caminho da pasta'), elsewhere)
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))
@@ -280,7 +281,7 @@ describe('worktree save with the assistant', () => {
     expect(screen.queryByRole('status', { name: 'Salvamento do worktree' })).not.toBeInTheDocument()
 
     // Back in the first one it is still there, and nothing was ever deleted.
-    await user.click(within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Projetos' }))
+    await goTo(user, 'Projetos')
     await user.clear(await screen.findByLabelText('Caminho da pasta'))
     await user.type(screen.getByLabelText('Caminho da pasta'), worktreeRoot)
     await user.click(screen.getByRole('button', { name: 'Abrir projeto' }))

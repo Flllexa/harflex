@@ -1,7 +1,8 @@
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import App from '../../app/App'
+import { goTo } from '../../test/navigate'
 import { createFakeBackend, sessionMetadata } from '../../test/fakeBackend'
 import { designPipeline } from '../../test/pipelineDesignFixture'
 
@@ -37,7 +38,7 @@ it('shows the open chat\'s own work when the person goes to Professional, not th
   await waitFor(() => expect(backend.getPipeline).toHaveBeenCalledWith(own.id))
   expect(screen.queryByText('Pipeline criado pelo agente')).not.toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Professional' }))
-  await user.click(within(await screen.findByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Pipelines' }))
+  await goTo(user, 'Pipelines')
   await waitFor(() => expect(screen.getByRole('combobox', { name: 'Trabalho deste projeto' })).toHaveValue('ola, tudo bem?'))
   expect(screen.getByRole('heading', { name: 'ola, tudo bem?' })).toBeInTheDocument()
 })

@@ -1,4 +1,5 @@
 import { expect, test } from './locale'
+import { destinationControl, goTo } from './navigation'
 
 const providerName = 'API de testes financeiros com identificação extensa'
 const modelName = 'Modelo de teste com descrição longa para validar truncamento responsivo'
@@ -8,7 +9,7 @@ test('shows a recovery path instead of empty provider selectors when Codex is th
   await page.goto('/e2e/fixture.html?scenario=sdd-authoring-no-api')
   await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
   await page.getByRole('button', { name: 'Abrir projeto' }).click()
-  await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Pipelines' }).click()
+  await goTo(page, 'Pipelines')
   await page.getByLabel('Discovery', { exact: true }).fill('Criar um TODO sem rede e persistir no navegador.')
   await page.getByRole('button', { name: 'Criar pipeline' }).click()
 
@@ -20,7 +21,7 @@ test('shows a recovery path instead of empty provider selectors when Codex is th
   await expect(page.getByRole('button', { name: 'Concluir Discovery e iniciar brainstorming' })).toHaveCount(0)
   await page.screenshot({ path: info.outputPath('professional-no-api-recovery.png'), fullPage: true })
   await page.getByRole('button', { name: 'Configurar provedor API' }).click()
-  await expect(page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Configurações' })).toHaveAttribute('aria-current', 'page')
+  await expect(destinationControl(page, 'Configurações')).toHaveAttribute('aria-current', 'page')
 })
 
 test('Discovery through SPEC revision and Plan remains explicit and readable across widths', async ({ page }, info) => {
@@ -28,7 +29,7 @@ test('Discovery through SPEC revision and Plan remains explicit and readable acr
   await page.goto('/e2e/fixture.html?scenario=sdd-authoring')
   await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
   await page.getByRole('button', { name: 'Abrir projeto' }).click()
-  await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Pipelines' }).click()
+  await goTo(page, 'Pipelines')
   await page.getByLabel('Discovery', { exact: true }).fill('Precisamos exportar faturas em CSV com filtros.')
   await page.getByRole('button', { name: 'Criar pipeline' }).click()
   await expect(page.getByText('Escrito por você')).toBeVisible()
@@ -94,7 +95,7 @@ test('Discovery through SPEC revision and Plan remains explicit and readable acr
   await page.reload()
   await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
   await page.getByRole('button', { name: 'Abrir projeto' }).click()
-  await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Pipelines' }).click()
+  await goTo(page, 'Pipelines')
   await expect(page.getByRole('heading', { name: 'Modelo e esforço desta fase' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Salvar artefato' })).toHaveCount(0)
   await expect(page.getByRole('article')).toHaveCount(0)
@@ -112,7 +113,7 @@ test('Discovery through SPEC revision and Plan remains explicit and readable acr
     await expect(page.getByRole('button', { name: 'Aprovar SPEC' })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     const sizes = await page.locator('.authoring-stage button:visible, .authoring-stage summary:visible').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().height))
-    expect(sizes.every(height => height >= 44)).toBe(true)
+    expect(sizes.every(height => height >= (width < 768 ? 44 : 32))).toBe(true)
     expect(await page.locator('.authoring-stage-model-preferences button').first().evaluate(element => getComputedStyle(element).transitionDuration)).toBe('0s')
     await page.screenshot({ path: info.outputPath(`spec-${width}.png`), fullPage: true })
   }
@@ -136,7 +137,7 @@ test('Discovery through SPEC revision and Plan remains explicit and readable acr
     await expect(page.getByRole('button', { name: 'Aprovar Plan' })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     const sizes = await page.locator('.authoring-stage button:visible, .authoring-stage summary:visible').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().height))
-    expect(sizes.every(height => height >= 44)).toBe(true)
+    expect(sizes.every(height => height >= (width < 768 ? 44 : 32))).toBe(true)
     await page.screenshot({ path: info.outputPath(`plan-${width}.png`), fullPage: true })
   }
   await page.getByRole('button', { name: 'Aprovar Plan' }).click()
@@ -152,7 +153,7 @@ test('Discovery through SPEC revision and Plan remains explicit and readable acr
   await page.reload()
   await page.getByLabel('Caminho da pasta').fill('/synthetic/workspace/api-faturas')
   await page.getByRole('button', { name: 'Abrir projeto' }).click()
-  await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Pipelines' }).click()
+  await goTo(page, 'Pipelines')
   await page.getByRole('button', { name: 'Ver Discovery', exact: true }).click()
   await expect(page.getByText(/runner anterior ainda pode consumir recursos/)).toBeVisible()
   await page.getByRole('button', { name: 'Criar nova versão derivada' }).click()
