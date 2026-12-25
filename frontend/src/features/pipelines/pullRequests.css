@@ -71,3 +71,4 @@
 .pr-pills li > span { flex: 1 1 260px; }
 .pr-track-dot { display: none; }
 .pr-note.is-error header svg { color: var(--danger); }
+.pipeline-prs-panel > .text-button { align-self: flex-start; margin: -8px 0 0 -12px; }
