@@ -1,26 +1,32 @@
-/* The chat box, after Claude Code: one rounded field, quiet controls inside it, settings in plain text underneath. */
-.chat-composer { position: relative; width: min(calc(100% - 2 * var(--space-4)), 812px); min-width: 0; margin: 0 auto var(--space-3); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+/* The chat box: one rounded field that holds the text and, under it, the settings of the next message. */
+.chat-composer { position: relative; width: min(calc(100% - 2 * var(--space-6)), 712px); min-width: 0; margin: 0 auto var(--space-5); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .chat-composer > * { min-width: 0; }
-.chat-composer-box { position: relative; display: grid; gap: var(--space-2); padding: 14px 14px 14px 18px; border: 1px solid color-mix(in srgb, var(--paper) 16%, var(--hairline)); border-radius: 22px; background: var(--surface-1); box-shadow: var(--shadow-float); transition: border-color 160ms ease, box-shadow 160ms ease; }
-.chat-composer-box:focus-within { border-color: color-mix(in srgb, var(--paper) 28%, var(--hairline)); }
-.chat-composer-row { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; }
-.chat-composer-input { flex: 1; min-width: 0; resize: none; border: 0; outline: 0; background: transparent; box-shadow: none; color: var(--paper); font: inherit; font-size: 16px; line-height: 1.5; padding: 8px 0; max-height: 240px; overflow-y: auto; }
+/* The text field of a chat: its own tone and a firm edge, since it is where every conversation goes on. */
+.chat-composer-box { --field: var(--surface-2); position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: 12px; border: 1px solid var(--border); border-radius: 24px; background: var(--surface-1); transition: border-color 160ms ease; }
+.chat-composer-box:focus-within { border-color: color-mix(in srgb, var(--paper) 42%, var(--border)); }
+.chat-composer-row { display: flex; align-items: center; gap: var(--space-2); min-height: 40px; }
+.chat-composer-settings { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 6px var(--space-2); min-width: 0; }
+.chat-composer-input { display: block; width: 100%; min-width: 0; min-height: 38px; max-height: 240px; padding: 8px; resize: none; overflow-y: auto; border: 0; outline: 0; background: transparent; box-shadow: none; color: var(--paper); font: inherit; font-size: 15px; line-height: 22px; }
+.chat-composer-input:is(:hover, :focus, :focus-visible) { border: 0; outline: 0; }
 .chat-composer-input::placeholder { color: var(--muted); }
 .chat-composer-input:disabled { opacity: .6; }
 .chat-composer-icon { flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; min-height: 36px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--paper); cursor: pointer; transition: background-color 120ms ease, opacity 120ms ease; }
 .chat-composer-icon:hover:not(:disabled) { background: color-mix(in srgb, var(--paper) 8%, transparent); }
 .chat-composer-icon:disabled { opacity: .35; cursor: default; }
-.chat-composer-icon svg { width: 22px; height: 22px; stroke-width: 1.6; }
-.chat-composer-send { background: var(--paper); color: var(--surface-1); }
-.chat-composer-send:hover:not(:disabled) { background: color-mix(in srgb, var(--paper) 85%, transparent); }
-.chat-composer-send:disabled { background: color-mix(in srgb, var(--paper) 18%, transparent); color: var(--surface-1); opacity: 1; }
+.chat-composer-icon svg { width: 18px; height: 18px; }
+.chat-composer-attach { width: 32px; height: 32px; min-height: 32px; background: var(--surface-2); color: var(--text-2); }
+.chat-composer-send, .chat-composer-stop { width: 40px; height: 40px; }
+.chat-composer-send { background: var(--primary); color: var(--on-primary); }
+.chat-composer-send:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 86%, var(--canvas)); }
+.chat-composer-send:disabled { background: var(--surface-2); color: var(--muted); opacity: 1; }
+.chat-composer-stop { background: var(--surface-2); }
 .chat-composer-send svg { width: 18px; height: 18px; stroke-width: 2.2; }
 .chat-composer-stop span { display: block; width: 22px; height: 22px; border: 2px solid currentColor; border-radius: 50%; position: relative; }
 .chat-composer-stop span::after { content: ''; position: absolute; inset: 5px; border-radius: 2px; background: currentColor; }
-.chat-composer-notices { display: grid; gap: var(--space-1); color: var(--muted); font-size: 12px; }
+.chat-composer-notices { display: grid; gap: var(--space-1); color: var(--muted); font-size: 13px; }
 .chat-composer-notices .composer-notice { margin: 0; }
 .chat-composer-attachments, .chat-composer-queue { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.chat-composer-chip, .chat-composer-queue li { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 6px 4px 10px; border: 1px solid var(--hairline); border-radius: 999px; font-size: 12px; color: var(--paper); background: color-mix(in srgb, var(--paper) 4%, transparent); }
+.chat-composer-chip, .chat-composer-queue li { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 6px 4px 10px; border: 1px solid var(--hairline); border-radius: 999px; font-size: 13px; color: var(--paper); background: color-mix(in srgb, var(--paper) 4%, transparent); }
 .chat-composer-chip span, .chat-composer-queue li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-composer-chip svg, .chat-composer-queue li > svg { width: 14px; height: 14px; flex: none; color: var(--muted); }
 .chat-composer-queue { flex-direction: column; padding-inline: var(--space-3); }
@@ -28,39 +34,34 @@
 .chat-composer-chip-remove { display: inline-grid; place-items: center; width: 20px; height: 20px; min-height: 20px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
 .chat-composer-chip-remove:hover { color: var(--paper); background: color-mix(in srgb, var(--paper) 10%, transparent); }
 .chat-composer-chip-remove svg { width: 12px; height: 12px; }
-.chat-composer-footer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-inline: var(--space-4); min-height: 28px; color: var(--muted); font-size: 14px; }
-.chat-composer-footer-start, .chat-composer-footer-end { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
-.chat-composer-footer-end { justify-content: flex-end; flex-wrap: wrap; row-gap: 0; }
-.chat-composer-footer-end > * { min-width: 0; max-width: 100%; }
-.chat-composer-footer .chat-model-trigger-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Controls in the footer read as plain text until hovered. */
-.chat-composer-footer button, .chat-composer-footer [role="button"] { border: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--muted); padding: 2px 4px; min-height: 28px; font-size: 14px; }
-.chat-composer-footer button:hover, .chat-composer-footer [role="button"]:hover { color: var(--paper); }
-@media (max-width: 640px) {
-  .chat-composer { width: calc(100% - 2 * var(--space-2)); }
-  .chat-composer-footer { flex-wrap: wrap; padding-inline: var(--space-2); }
-}
+/* The settings are chips: provider and model, project, permissions. */
+.chat-composer-settings :is(.ion-picker-compact .ion-picker-trigger, .chat-model-trigger, .text-button) { width: auto; height: 32px; min-height: 32px; padding: 0 var(--space-3); gap: 6px; border: 0; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text-2); font-size: 13px; font-weight: 500; }
+.chat-composer-settings :is(.ion-picker-trigger, .chat-model-trigger, .text-button):hover { background: color-mix(in srgb, var(--surface-2) 86%, var(--paper)); color: var(--paper); }
+.chat-composer-settings > * { min-width: 0; max-width: 100%; }
+.chat-composer-settings .ion-picker { width: auto; min-width: 0; }
+.chat-composer-settings .ion-picker-label { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (pointer: coarse) { .chat-composer-settings :is(.ion-picker-compact .ion-picker-trigger, .chat-model-trigger, .text-button) { height: 44px; } .chat-composer-icon, .chat-composer-attach { width: 44px; height: 44px; } }
+@media (max-width: 640px) { .chat-composer { width: calc(100% - 2 * var(--space-2)); } }
 /* The context gauge, a ring beside the model, like Claude Code's. */
 .context-gauge-wrap { position: relative; display: inline-flex; }
 .context-gauge { display: inline-grid; place-items: center; width: 28px; height: 28px; min-height: 28px; padding: 0 !important; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
 .context-gauge svg { width: 20px; height: 20px; transform: rotate(-90deg); }
 .context-gauge-track { fill: none; stroke: color-mix(in srgb, var(--paper) 16%, transparent); stroke-width: 2.4; }
-.context-gauge-fill { fill: none; stroke: #4f7cff; stroke-width: 2.4; stroke-linecap: round; transition: stroke-dashoffset 320ms ease, stroke 160ms ease; }
-.context-gauge.is-warning .context-gauge-fill { stroke: #e0a200; }
-.context-gauge.is-danger .context-gauge-fill { stroke: #e5484d; }
+.context-gauge-fill { fill: none; stroke: var(--text-2); stroke-width: 2.4; stroke-linecap: round; transition: stroke-dashoffset 320ms ease, stroke 160ms ease; }
+.context-gauge.is-warning .context-gauge-fill { stroke: var(--amber); }
+.context-gauge.is-danger .context-gauge-fill { stroke: var(--danger); }
 .context-gauge-menu { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 20; min-width: 220px; display: grid; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--hairline); border-radius: 12px; background: var(--surface-1); box-shadow: var(--shadow-float); font-size: 13px; }
 .context-gauge-menu p { margin: 0; }
 .context-gauge-menu button { text-align: left; padding: 6px 8px !important; border-radius: 8px; color: var(--paper) !important; }
 .context-gauge-menu button:hover:not(:disabled) { background: color-mix(in srgb, var(--paper) 8%, transparent) !important; }
 /* Where the context was compacted, in the chat. */
-.compaction-divider { display: grid; gap: var(--space-1); margin: var(--space-3) 0; color: var(--muted); font-size: 12px; }
+.compaction-divider { display: grid; gap: var(--space-1); margin: var(--space-3) 0; color: var(--muted); font-size: 13px; }
 .compaction-divider-line { display: flex; align-items: center; gap: var(--space-2); }
 .compaction-divider-line::before, .compaction-divider-line::after { content: ''; flex: 1; height: 1px; background: var(--hairline); }
 .compaction-divider details { align-self: center; max-width: 680px; }
 .compaction-divider pre { white-space: pre-wrap; font: inherit; color: var(--paper); }
 /* A pasted or attached image shows a small picture of itself in its chip. */
-.chat-composer-thumb { width: 22px; height: 22px; flex: none; margin-left: -4px; border-radius: 6px; object-fit: cover; border: 1px solid var(--hairline); background: var(--ink, #0a0d0f); }
+.chat-composer-thumb { width: 22px; height: 22px; flex: none; margin-left: -4px; border-radius: 6px; object-fit: cover; border: 1px solid var(--hairline); background: var(--canvas); }
 /* A long file name never widens the box: it shortens with an ellipsis inside its chip. */
-.chat-composer-box { grid-template-columns: minmax(0, 1fr); }
 .chat-composer-attachments { min-width: 0; }
 .chat-composer-attachments .chat-composer-chip { min-width: 0; }

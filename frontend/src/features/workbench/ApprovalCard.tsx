@@ -61,7 +61,7 @@ export function ApprovalCard({ approval, disabled, onResolve }: Props) {
     <Preview name={approval.name} args={approval.arguments} />
     <div className="approval-actions">
       <button type="button" className="touch-target secondary-button" disabled={disabled} onClick={() => onResolve(false)}>{t('Negar')}</button>
-      <button type="button" className="touch-target primary-button" disabled={disabled} onKeyDown={ignoreEnter} onClick={() => onResolve(true)}>{t('Aprovar')}</button>
+      <button type="button" className="touch-target primary-button advance-button" disabled={disabled} onKeyDown={ignoreEnter} onClick={() => onResolve(true)}>{t('Aprovar')}</button>
     </div>
   </section>
 }

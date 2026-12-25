@@ -1,0 +1,77 @@
+/* Buttons, fields, chips and the other pieces every page is built from.
+   Neutral white creates, opens and sends; mint only moves the work to its next stage; gray is any other action. */
+.touch-target { min-height: var(--control); min-width: var(--control); }
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) { :root { --control: 36px; } }
+
+.primary-button, .advance-button, .secondary-button, .danger-button, .text-button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); font-weight: 500; line-height: 20px; transition: background-color 160ms ease, color 160ms ease, filter 160ms ease; }
+:is(.primary-button, .advance-button, .secondary-button, .danger-button, .text-button) svg { width: 17px; height: 17px; }
+.primary-button { background: var(--primary); color: var(--on-primary); font-weight: 600; }
+.primary-button:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 86%, var(--canvas)); }
+.primary-button.advance-button, .advance-button { background: var(--mint-fill); color: var(--on-mint); font-weight: 600; }
+.primary-button.advance-button:hover:not(:disabled), .advance-button:hover:not(:disabled) { background: color-mix(in srgb, var(--mint-fill) 84%, white); }
+.secondary-button { background: var(--surface-2); color: var(--paper); }
+.secondary-button:hover:not(:disabled) { background: color-mix(in srgb, var(--surface-2) 86%, var(--paper)); }
+.danger-button { background: var(--soft-danger); color: var(--danger); font-weight: 600; }
+.danger-button:hover:not(:disabled) { background: color-mix(in srgb, var(--soft-danger) 82%, var(--danger)); }
+.text-button { padding-inline: var(--space-3); color: var(--text-2); text-align: left; }
+.text-button:hover:not(:disabled) { background: color-mix(in srgb, var(--surface-2) 60%, transparent); color: var(--paper); }
+/* A disabled main action reads as unavailable in both themes, not as a dimmed version of itself. */
+.primary-button:disabled, .advance-button:disabled { background: var(--surface-2); color: var(--muted); opacity: 1; }
+.icon-button { display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); color: var(--text-2); transition: background-color 160ms ease, color 160ms ease; }
+.icon-button:hover:not(:disabled) { background: color-mix(in srgb, var(--surface-2) 70%, transparent); color: var(--paper); }
+.icon-button.is-raised { background: var(--surface-1); color: var(--paper); }
+.icon-button.is-raised:hover:not(:disabled) { background: var(--surface-2); }
+
+/* A choice between a few views: a track, and the chosen one raised. */
+.segmented, .workspace-tabs, .chats-filter-track { display: inline-flex; align-self: flex-start; gap: 2px; max-width: 100%; padding: 3px; overflow-x: auto; border-radius: var(--radius-pill); background: var(--surface-1); scrollbar-width: none; }
+.segment, .workspace-tab { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: calc(var(--control) - 6px); min-width: 0; padding: 0 14px; border-radius: var(--radius-pill); color: var(--text-2); font-size: 13px; font-weight: 500; white-space: nowrap; transition: background-color 160ms ease, color 160ms ease; }
+.segment:hover, .workspace-tab:hover { color: var(--paper); }
+.segment[aria-pressed=true], .segment[aria-selected=true], .workspace-tab[aria-selected=true] { background: var(--surface-2); color: var(--paper); font-weight: 600; }
+
+.status-chip { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 24px; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text-2); font-size: 12px; font-weight: 500; line-height: 16px; }
+.status-chip.status-ready { background: var(--soft-mint); color: var(--mint); }
+.status-chip.status-unavailable { background: var(--soft-amber); color: var(--amber); }
+.status-chip.status-failed { background: var(--soft-danger); color: var(--danger); }
+.is-waiting { color: var(--amber) !important; }
+.chip-button { min-height: calc(var(--control) - 6px); padding: 0 14px; border-radius: var(--radius-pill); background: var(--surface-1); color: var(--text-2); font-size: 13px; font-weight: 500; }
+.chip-button:hover { color: var(--paper); }
+.chip-button[aria-pressed=true] { background: var(--surface-2); color: var(--paper); font-weight: 600; }
+
+/* A field sits one tone away from what holds it, with a hairline so its edge never depends on the tone alone. */
+input:where(:not([type='checkbox'], [type='radio'], [type='range'])), textarea, select { border-color: var(--hairline); border-radius: var(--radius-control); min-height: 44px; }
+textarea { padding-block: 10px; line-height: 21px; }
+input:hover:where(:not([type='checkbox'], [type='radio'])), textarea:hover, select:hover { border-color: var(--border); }
+::placeholder { color: var(--muted); opacity: 1; }
+input[type='checkbox'], input[type='radio'] { accent-color: var(--mint-fill); }
+.field { gap: 6px; color: var(--text-2); font-size: 13px; font-weight: 500; }
+.field > :is(input, textarea, select) { font-size: 14px; font-weight: 400; }
+
+/* A switch, for what is on or off by itself (a schedule, a skill, a watch). */
+.switch { position: relative; flex: none; width: 40px; height: 24px; min-width: 40px; min-height: 24px; padding: 0; border-radius: var(--radius-pill); background: var(--border); transition: background-color 160ms ease; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--text-2); transition: transform 160ms ease, background-color 160ms ease; }
+.switch[aria-checked=true] { background: var(--mint-fill); }
+.switch[aria-checked=true]::after { transform: translateX(16px); background: var(--on-mint); }
+
+.empty-state { margin: auto; padding: var(--space-6); text-align: center; max-width: 60ch; }
+.empty-state p { font-size: 16px; font-weight: 600; margin-bottom: var(--space-1); }
+.empty-state span { font-size: 14px; }
+.catalog-empty { border: 0; background: var(--surface-1); }
+.catalog-empty strong { font-size: 16px; font-weight: 600; }
+.catalog-empty span { font-size: 14px; max-width: 60ch; }
+
+.drawer-scrim { position: fixed; inset: 0; background: color-mix(in srgb, #040505 62%, transparent); z-index: 10; }
+.dialog-layer { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: var(--space-4); }
+.dialog-layer .drawer-scrim { z-index: 0; }
+.dialog { --field: var(--canvas); position: relative; z-index: 1; width: min(560px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; border-radius: 28px; background: var(--surface-1); padding: var(--space-6); box-shadow: 0 24px 64px -12px var(--shadow); }
+.dialog h2 { font-size: 18px; line-height: 24px; }
+.dialog-copy { color: var(--text-2); font-size: 14px !important; line-height: 21px; }
+.dialog-actions { margin-top: var(--space-2); }
+
+.skip-link { position: fixed; z-index: 20; top: 8px; left: 8px; padding: 12px 16px; border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); font-weight: 600; text-decoration: none; opacity: 0; pointer-events: none; }
+.skip-link:focus { opacity: 1; pointer-events: auto; }
+
+.agent-pipeline-notice { position: fixed; z-index: 20; right: var(--space-5); bottom: var(--space-5); display: flex; align-items: center; gap: var(--space-3); max-width: min(460px, calc(100vw - 32px)); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); border-radius: 22px; background: var(--surface-2); box-shadow: 0 16px 40px var(--shadow); animation: activity-enter 180ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.agent-pipeline-notice > svg { flex: none; color: var(--mint); }
+.agent-pipeline-notice > div { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.agent-pipeline-notice strong { font-weight: 600; }
+.agent-pipeline-notice span { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

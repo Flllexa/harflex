@@ -17,6 +17,11 @@ export function workProgressOf(currentStage: string, stageStatus: Record<string,
   return `${stageNames[currentStage as keyof typeof stageNames] ?? currentStage}${status ? ` · ${status}` : ''}`
 }
 
+/** Whether the work stands still until the person decides, answers or approves something. */
+export function waitsForPerson(run: { currentStage: string; stageStatus: Record<string, string> }) {
+  return !!run.currentStage && run.stageStatus[run.currentStage] === 'waiting_user'
+}
+
 /** The project's SDD work, newest first, read again when a work item is created or the open one changes. */
 export function useRecentWork(backend: Backend | undefined, workspaceId?: string, refreshKey?: unknown) {
   const [runs, setRuns] = useState<Pipeline[]>([])

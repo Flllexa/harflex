@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { ChevronLeft, Info, Lock, Pause, RefreshCw } from 'lucide-react'
 import { runIsLive, type SessionState } from '../../state/session'
+import { StageSeal, type SealKind } from '../../components/StageSeal'
 import { ChatComposer, type ComposerAttachment } from '../../components/ChatComposer'
 import { ContextGauge } from '../../components/ContextGauge'
 import { ApprovalCard } from './ApprovalCard'
@@ -129,12 +130,14 @@ type Props = {
   projectControl?: ReactNode
   /** The bar names another provider, model or effort: the next message continues in a new chat with it. */
   switchModel?: { usable: boolean; onReset: () => void }
+  /** Who answers here: the agent of a stage, or a plain agent. */
+  speaker?: { kind: SealKind; name: string }
   /** The open conversation; a new one enters with a short transition. */
   sessionKey?: string
 }
 
 
-export function ConversationPane({ sessionKey, state, loadingHistory, permissionControl, contextUse, onCompact, queued = [], onQueue, onUnqueue, attachments = [], onAttach, onRemoveAttachment, attachError, viewMode, cancelPending = false, delegationParentId, delegation, queuedTask, onPrepareDelegatedTask, onOpenParent, onDraft, onPrompt, onResolve, onCancel, onRetry, onNewWork, onContinue, onPipelineChoice, onLoadOlder, watching = 0, onShowWatchers, commands, backendLabel, modelBar, switchModel, projectControl }: Props) {
+export function ConversationPane({ sessionKey, state, loadingHistory, permissionControl, contextUse, onCompact, queued = [], onQueue, onUnqueue, attachments = [], onAttach, onRemoveAttachment, attachError, viewMode, cancelPending = false, delegationParentId, delegation, queuedTask, onPrepareDelegatedTask, onOpenParent, onDraft, onPrompt, onResolve, onCancel, onRetry, onNewWork, onContinue, onPipelineChoice, onLoadOlder, watching = 0, onShowWatchers, commands, backendLabel, modelBar, switchModel, projectControl, speaker }: Props) {
   const t = useT()
   const draft = state.draft
   const running = state.activeRun === 'running'
@@ -230,7 +233,8 @@ export function ConversationPane({ sessionKey, state, loadingHistory, permission
               <span className="compaction-divider-line">{item.afterTokens > 0 ? t('Contexto compactado · {before} → {after} tokens', { before: item.beforeTokens.toLocaleString(localeTag()), after: item.afterTokens.toLocaleString(localeTag()) }) : t('O agente compactou a conversa · {before} tokens antes', { before: item.beforeTokens.toLocaleString(localeTag()) })}</span>
               {item.summary && <details><summary>{t('Ver resumo')}</summary><pre>{item.summary}</pre></details>}
             </div> : <>
-              <span className="turn-author">{item.kind === 'user' ? t('Você') : t('Agente')}</span>
+              {item.kind === 'assistant' && <StageSeal kind={speaker?.kind ?? 'agent'} size={32} />}
+              <span className="turn-author" style={item.kind === 'assistant' && speaker ? { color: `var(--stage-${speaker.kind}-text)` } : undefined}>{item.kind === 'user' ? t('Você') : speaker?.name ?? t('Agente')}</span>
               {item.kind === 'assistant'
                 ? <div className="turn-text turn-markdown"><Markdown text={reply?.text ?? item.text} />{item.streaming && <span className="assistant-streaming-dots" aria-hidden="true"><i /><i /><i /></span>}</div>
                 : <UserText text={item.text} />}
@@ -266,6 +270,6 @@ export function ConversationPane({ sessionKey, state, loadingHistory, permission
         {switchModel && <p className="composer-notice chat-model-note" role="status"><RefreshCw aria-hidden="true" /><span>{switchModel.usable ? t('A próxima mensagem abre um novo chat com esta escolha, levando o contexto desta conversa.') : t('Escolha um modelo disponível para continuar com este provedor.')}</span> <button type="button" className="text-button" onClick={switchModel.onReset}>{t('Manter o atual')}</button></p>}
         {attachError && <p className="composer-notice" role="alert"><Info aria-hidden="true" /><span>{attachError}</span></p>}
       </>}
-      footerStart={permissionControl} footerEnd={<>{modelBar}{projectControl}{contextUse && contextUse.window > 0 && onCompact && <ContextGauge used={contextUse.used} window={contextUse.window} onCompact={onCompact} disabled={running || state.calling} />}</>} />
+      footerStart={<>{modelBar}{projectControl}</>} footerEnd={<>{permissionControl}{contextUse && contextUse.window > 0 && onCompact && <ContextGauge used={contextUse.used} window={contextUse.window} onCompact={onCompact} disabled={running || state.calling} />}</>} />
   </div>
 }

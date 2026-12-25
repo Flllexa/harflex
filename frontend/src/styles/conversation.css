@@ -1,0 +1,114 @@
+/* The conversation: a centered reading column, one speaker per seal, and the message box as its foot. */
+.work-panel { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; container: work / inline-size; }
+.work-panel:focus { outline: none; }
+.work-panel:not(.has-content) { min-height: 320px; }
+.work-area.is-conversation .work-panel { overflow-y: auto; }
+.conversation-log { display: flex; flex: 1; flex-direction: column; align-self: center; gap: var(--space-6); width: min(100%, 760px); margin: 0; padding: var(--space-6); overflow-y: auto; list-style: none; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.turn { position: relative; min-width: 0; }
+.turn-assistant { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 14px; }
+.turn-assistant > :not(.stage-seal, .turn-author) { grid-column: 2; }
+.turn-author { padding-block: 6px var(--space-2); color: var(--paper); font-size: 13px; line-height: 20px; font-weight: 600; }
+.turn-text { margin: 0; overflow-wrap: anywhere; font-size: 15px; line-height: 24px; white-space: pre-wrap; }
+.turn-markdown { white-space: normal; }
+.turn-user { align-self: flex-end; max-width: min(82%, 520px); padding: 12px 16px; border-radius: var(--radius-bubble) var(--radius-bubble) 6px var(--radius-bubble); background: var(--surface-2); }
+.turn-user .turn-author { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.turn-user .turn-text { line-height: 22px; }
+.turn-context { margin-top: var(--space-2); color: var(--muted); font-size: 13px; }
+.turn-context summary { display: flex; align-items: center; min-height: 32px; cursor: pointer; }
+.turn-context .turn-text { padding-top: var(--space-1); font-size: 13px; line-height: 20px; }
+.turn > .compaction-divider, .history-older { margin-inline: auto; }
+.markdown :is(p, li) { line-height: 24px; }
+.markdown .md-heading { font-weight: 600; }
+
+/* What the agent did, in order: consecutive calls share one surface, one row each, and a row opens its output. */
+.turn-tool { margin-left: 46px; background: var(--surface-1); }
+.turn-tool:not(.turn-tool + .turn-tool) { border-start-start-radius: 16px; border-start-end-radius: 16px; padding-top: 6px; }
+.turn-tool:not(:has(+ .turn-tool)) { border-end-start-radius: 16px; border-end-end-radius: 16px; padding-bottom: 6px; }
+.turn-tool + .turn-tool { margin-top: calc(-1 * var(--space-6)); }
+.turn-assistant + .turn-tool { margin-top: calc(-1 * var(--space-3)); }
+.tool-card { padding: 0 var(--space-4); }
+.tool-card-header { display: flex; align-items: center; gap: 10px; min-height: 34px; font-size: 13px; }
+.tool-card-header svg { width: 15px; height: 15px; color: var(--muted); }
+.tool-card-header strong { flex: none; font-weight: 500; }
+.tool-target { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); font-size: 12.5px; }
+.tool-status { display: inline-flex; flex: none; align-items: center; gap: 6px; margin-left: auto; color: var(--muted); font-size: 13px; }
+.tool-completed .tool-status svg { color: var(--mint); }
+.tool-running .tool-status, .tool-running .tool-status svg { color: var(--cyan); }
+.tool-running .tool-status svg { animation: activity-spin 1.2s linear infinite; }
+.tool-awaiting_approval .tool-status, .tool-awaiting_approval .tool-status svg { color: var(--amber); }
+.tool-failed .tool-status, .tool-failed .tool-status svg, .tool-denied .tool-status, .tool-denied .tool-status svg { color: var(--danger); }
+.tool-disclosure > summary { list-style: none; cursor: pointer; border-radius: 8px; }
+.tool-disclosure > summary::-webkit-details-marker { display: none; }
+.tool-disclosure > summary:hover strong { color: var(--paper); text-decoration: underline; text-underline-offset: 3px; }
+.tool-chevron { transition: transform 160ms ease; }
+.tool-disclosure[open] .tool-chevron { transform: rotate(90deg); }
+.tool-disclosure-output, .tool-output pre { margin: 2px 0 10px; padding: var(--space-3); max-height: 260px; overflow: auto; border-radius: 12px; background: var(--canvas); color: var(--text-2); font-size: 12.5px; line-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tool-output { padding-bottom: 6px; font-size: 13px; }
+.tool-output summary { display: inline-flex; align-items: center; min-height: 28px; cursor: pointer; }
+.tool-diff .diff-body { background: var(--canvas); border-radius: 12px; }
+.tool-error { padding-bottom: var(--space-2); font-size: 13px; color: var(--danger); overflow-wrap: anywhere; }
+.tool-error-detail { color: var(--paper); }
+.tool-error-note { display: block; }
+
+/* Added and removed lines carry their tone across the whole row, so a change reads before its text does. */
+.diff-body { font-size: 12.5px; line-height: 21px; }
+.diff-body span { padding-inline: var(--space-3); min-width: max-content; }
+.diff-body .diff-add { background: var(--soft-mint); }
+.diff-body .diff-del { background: var(--soft-danger); }
+
+.conversation-actions { display: flex; flex-wrap: wrap; align-items: center; align-self: center; gap: var(--space-2); width: min(100%, 760px); padding: var(--space-3) var(--space-6) 0; }
+.conversation-actions .secondary-button { min-height: calc(var(--control) - 4px); padding-inline: 14px; background: var(--surface-1); color: var(--text-2); font-size: 13px; }
+.conversation-actions .secondary-button:hover:not(:disabled) { background: var(--surface-2); color: var(--paper); }
+.conversation-backend { margin-left: auto; font-size: 13px; }
+.continuity-note { align-self: center; width: min(100%, 760px); padding: var(--space-2) var(--space-6); font-size: 13px; }
+
+/* A decision only the person can take stays above the message box until it is taken. */
+.approval-stack { display: flex; flex-direction: column; flex-shrink: 0; align-self: center; gap: var(--space-3); width: min(calc(100% - 2 * var(--space-6)), 712px); max-height: max(120px, calc(100% - 140px)); margin-bottom: var(--space-4); overflow-y: auto; }
+.approval-card { --field: var(--canvas); display: flex; flex-direction: column; gap: 14px; padding: var(--space-5); border: 1px solid var(--amber); border-radius: 22px; background: var(--surface-1); }
+.approval-heading { display: flex; align-items: center; gap: 10px; }
+.approval-heading svg { color: var(--amber); }
+.approval-heading h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.approval-facts { display: grid; gap: var(--space-1); margin: 0; }
+.approval-facts div { display: flex; gap: var(--space-3); min-width: 0; }
+.approval-facts dt { flex: none; width: 84px; color: var(--muted); }
+.approval-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.approval-facts dd.mono { font-size: 13px; }
+.approval-preview { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.approval-preview-label, .approval-preview-more { color: var(--muted); font-size: 13px; }
+.approval-preview pre { margin: 0; padding: var(--space-3); max-height: 180px; overflow: auto; border-radius: 12px; background: var(--canvas); font-size: 13px; line-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.approval-preview .diff-body { max-height: 180px; margin: 0; padding-inline: 0; }
+.approval-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
+.approval-actions button { min-height: 40px; }
+@media (min-width: 768px) and (max-height: 760px) { .approval-card { gap: var(--space-2); padding: var(--space-3) var(--space-4); } .approval-preview pre, .approval-preview .diff-body { max-height: 96px; } .approval-stack { margin-bottom: var(--space-2); } }
+
+/* What the run is doing, on a quiet line above the box. */
+.composer-meta { align-self: center; width: min(calc(100% - 2 * var(--space-6)), 712px); }
+.composer-meta .run-progress { padding: var(--space-2) var(--space-4) var(--space-3); border: 0; background: transparent; }
+.run-status { display: flex; align-items: center; gap: var(--space-2); min-width: 0; padding: 0 var(--space-4) var(--space-2); color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.run-status-active { color: var(--text-2); }
+.run-status-motion { display: inline-flex; gap: 3px; }
+.run-status-motion i { display: block; width: 4px; height: 4px; border-radius: 50%; background: var(--muted); animation: activity-dots 1.1s ease-in-out infinite; }
+.run-status-motion i:nth-child(2) { animation-delay: 140ms; }
+.run-status-motion i:nth-child(3) { animation-delay: 280ms; }
+.conversation > .secondary-button { align-self: center; margin-bottom: var(--space-3); }
+.composer-notice { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-2) 2px; color: var(--text-2); font-size: 13px; line-height: 19px; }
+.composer-notice > svg { width: 16px; height: 16px; color: var(--muted); }
+.composer-notice > span { flex: 1; min-width: 0; }
+.composer-notice .text-button { flex: none; min-height: 28px; text-decoration: underline; text-underline-offset: 3px; }
+
+.pipeline-choice { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-4); }
+.pipeline-choice > strong { font-size: 17px; font-weight: 600; }
+.pipeline-choice > p { margin-bottom: var(--space-2); }
+.pipeline-choice-options { display: flex; flex-direction: column; gap: var(--space-2); }
+.pipeline-choice-options button { justify-content: flex-start; min-height: 56px; padding: var(--space-2) var(--space-4); border-radius: 16px; text-align: left; }
+
+@media (max-width: 767px) {
+  .conversation-log { padding: var(--space-4) var(--space-3); gap: var(--space-5); }
+  .turn-assistant { grid-template-columns: 28px minmax(0, 1fr); column-gap: 10px; }
+  .turn-assistant > .stage-seal { width: 28px !important; height: 28px !important; }
+  .turn-tool { margin-left: 38px; }
+  .turn-tool + .turn-tool { margin-top: calc(-1 * var(--space-5)); }
+  .conversation-actions, .continuity-note { padding-inline: var(--space-3); }
+  .approval-stack, .composer-meta { width: calc(100% - 2 * var(--space-3)); }
+}
+@media (prefers-reduced-motion: reduce) { .run-status-motion i, .tool-running .tool-status svg { animation: none; } }

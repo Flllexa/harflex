@@ -1,7 +1,9 @@
 import { useLayoutEffect, useRef, type FormEvent, type ReactNode, type RefObject } from 'react'
-import { Compass, Layers, MessageSquarePlus, Search, Settings2, Workflow } from 'lucide-react'
+import { ArrowRight, Compass, Layers, Search, Settings2 } from 'lucide-react'
 import type { BackendOption, ModelCatalogResult } from '../../lib/backend'
 import { ChatComposer } from '../../components/ChatComposer'
+import { StageSeal } from '../../components/StageSeal'
+import { stageOrder } from '../../lib/pipelineStages'
 import { ChatModelBar } from './ChatModelBar'
 import { useT } from '../../i18n'
 import './casualStart.css'
@@ -66,19 +68,27 @@ export function CasualStartPanel({ firstPrompt, onFirstPrompt, onSubmit, backend
   }
 
   return <section className="conversation conversation-casual casual-start" aria-labelledby="casual-start-title">
-    <div className="conversation-actions casual-start-header">
-      <h2 id="casual-start-title" className="casual-start-title"><MessageSquarePlus aria-hidden="true" />{t('Novo chat')}</h2>
-    </div>
+    <h2 id="casual-start-title" className="visually-hidden">{t('Novo chat')}</h2>
 
     <div className="casual-welcome">
       <h3>{projectName ? <>{t('O que vamos fazer em')} <span className="casual-welcome-project">{projectName}</span>?</> : t('O que vamos fazer?')}</h3>
       <p className="muted">{t('Pergunte sobre o projeto, peça uma mudança ou comece um trabalho completo de SDD.')}</p>
+      <ChatComposer id="casual-start-input" label={t('Mensagem inicial')} value={firstPrompt} onChange={onFirstPrompt} maxLength={20000} disabled={pending} inputRef={composer}
+        canSend={canStart && !pending && !!firstPrompt.trim()} onSend={() => onSubmit({ preventDefault() {} } as FormEvent)} sendLabel={pending ? t('Iniciando…') : t('Enviar')}
+        footerEnd={permissionControl} footerStart={<>
+          <ChatModelBar backends={backends} backendId={selectedBackend} onBackend={onBackend} fixedModel={apiModelName} loading={catalogLoading}
+            modelOptions={listed.map(item => ({ value: item.id, label: item.displayName || item.id, disabled: item.availability === 'unavailable' }))} modelId={modelId} onModel={onModel}
+            efforts={model?.supportedReasoningEfforts ?? []} effort={effort} onEffort={onEffort} disabled={pending} />
+          {projectControl}
+        </>} />
       <ul className="casual-suggestions" aria-label={t('Sugestões')}>
         {suggestions.map(({ Icon, title, prompt }) => <li key={title}><button type="button" className="casual-suggestion" onClick={() => suggest(prompt)} disabled={pending}>
           <Icon aria-hidden="true" /><strong>{t(title)}</strong><span>{t(prompt)}</span></button></li>)}
-        <li><button type="button" className="casual-suggestion is-sdd" onClick={onStartSDD} disabled={pending}>
-          <Workflow aria-hidden="true" /><strong>{t('Iniciar trabalho SDD')}</strong><span>{t('Discovery, SPEC, Plan, Code e QA, com revisão em cada fase.')}</span></button></li>
       </ul>
+      <button type="button" className="casual-sdd" onClick={onStartSDD} disabled={pending}>
+        <span className="casual-sdd-seals" aria-hidden="true">{stageOrder.map(stage => <StageSeal key={stage} kind={stage} size={26} />)}</span>
+        <span className="casual-sdd-text"><strong>{t('Iniciar trabalho SDD')}</strong><span>{t('Discovery, SPEC, Plan, Code e QA, com revisão em cada fase.')}</span></span>
+        <ArrowRight aria-hidden="true" /></button>
       {option?.id === 'opencode' && <p className="project-warning">{t('A execução OpenCode aguarda prova de isolamento dos plugins nesta instalação. A lista pode ser consultada, mas não inicia uma sessão.')}</p>}
       {settingsStatus === 'loading' && <p className="muted casual-start-status" role="status">{t('Lendo o provedor padrão…')}</p>}
       {settingsStatus === 'error' && <p className="project-warning" role="alert">{t('Não foi possível ler o padrão salvo. Escolha o provedor abaixo; a seleção vale apenas para esta conversa.')}</p>}
@@ -86,14 +96,5 @@ export function CasualStartPanel({ firstPrompt, onFirstPrompt, onSubmit, backend
       {error && <p className="form-error" role="alert">{error}</p>}
       <button ref={providerTrigger} type="button" className="text-button casual-configure" onClick={onConfigure} disabled={pending}><Settings2 aria-hidden="true" />{t('Configurar provedor')}</button>
     </div>
-
-    <ChatComposer id="casual-start-input" label={t('Mensagem inicial')} value={firstPrompt} onChange={onFirstPrompt} maxLength={20000} disabled={pending} inputRef={composer}
-      canSend={canStart && !pending && !!firstPrompt.trim()} onSend={() => onSubmit({ preventDefault() {} } as FormEvent)} sendLabel={pending ? t('Iniciando…') : t('Enviar')}
-      footerStart={permissionControl} footerEnd={<>
-        <ChatModelBar backends={backends} backendId={selectedBackend} onBackend={onBackend} fixedModel={apiModelName} loading={catalogLoading}
-          modelOptions={listed.map(item => ({ value: item.id, label: item.displayName || item.id, disabled: item.availability === 'unavailable' }))} modelId={modelId} onModel={onModel}
-          efforts={model?.supportedReasoningEfforts ?? []} effort={effort} onEffort={onEffort} disabled={pending} />
-        {projectControl}
-      </>} />
   </section>
 }

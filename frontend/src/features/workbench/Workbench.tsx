@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useStore } from 'zustand'
 import { FolderOpen, Settings2, Workflow, X } from 'lucide-react'
-import { WorkArea, shortPath } from '../../components/WorkArea'
+import { WorkArea, shortPath, type AreaChrome, type AreaHeading } from '../../components/WorkArea'
 import { IonPicker } from '../../components/IonPicker'
 import { preferredFirst } from '../../lib/backendOrder'
 import { cliCatalogProblem, codedError, errorCode, errorMessage, type Agent, type AgentEvent, type Backend, type BackendOption, type Delegation, type ModelCatalogResult, type Pipeline, type PipelineRole, type PipelineStage, type PipelineRoleModelSelection, type RunResult, type RunningSession, type Session, type Workspace, type WorkspaceSummary, type WorktreeList, type WorktreeSavePlan } from '../../lib/backend'
 import { useChatWatchers } from '../../components/activity/useChatWatchers'
 import { checkReplayOutcome, loadOlderTurns, replayErrorMessage, replaySession, type ReplayExpectation } from '../../lib/replay'
-import { useRecentWork, workProgress } from '../pipelines/RecentWork'
+import { useRecentWork, waitsForPerson, workProgress } from '../pipelines/RecentWork'
+import { plainTitle } from '../../lib/chatTitle'
 import { useVerifyCoderWhenDone } from './useVerifyCoderWhenDone'
 import { useAttachments } from './useAttachments'
 import { contextInUse, createSessionStore, runIsLive, sessionReadOnly, type SessionState } from '../../state/session'
@@ -22,7 +23,8 @@ import { CasualStartPanel } from './CasualStartPanel'
 import { ChatModelBar } from './ChatModelBar'
 import { ChatProjectPicker } from './ChatProjectPicker'
 import { useChatModelChoice, type ChatChoice } from './useChatModelChoice'
-import type { Destination } from '../../components/Sidebar'
+import type { Destination } from '../../components/navigation'
+import type { PipelinesView } from '../../components/PipelinesPane'
 import { ProjectsPage } from '../projects/ProjectsPage'
 import { ProjectMemoryPage } from '../projects/ProjectMemoryPage'
 import { ProjectMemoryPrompt } from '../projects/ProjectMemoryPrompt'
@@ -76,6 +78,8 @@ type WorkbenchProps = {
   restoreProject?: boolean
   selected: Destination
   newWorkRequest?: number
+  /** The request is for a conversation, not for a work with its stages. */
+  newWorkAsChat?: boolean
   newChatPrompt?: string
   viewMode?: AppMode
   historyOpenRequest?: HistoryOpenRequest
@@ -97,6 +101,11 @@ type WorkbenchProps = {
   /** The pipeline stage whose screen is showing on the Pipelines page. */
   onShownStage?: (stage?: PipelineStage) => void
   onContextChange?: (context: WorkbenchContext) => void
+  /** What the shell draws around the work area. */
+  chrome?: AreaChrome
+  /** What the Pipelines page shows: one work, all of them, or who runs each stage. */
+  pipelinesView?: PipelinesView
+  onPipelinesView?: (view: PipelinesView) => void
 }
 
 function queuedDelegationTask(events: SessionState['events']): string {
@@ -131,7 +140,7 @@ function userMessageContent(event: AgentEvent): string | undefined {
   return typeof content === 'string' ? content : undefined
 }
 
-export function Workbench({ backend, restoreProject = true, selected, newWorkRequest = 0, newChatPrompt = '', viewMode = 'professional', historyOpenRequest, projectOpenRequest, stageViewRequest, onOpenPipeline, onRequestMode, onShowActivity, onShowWatchers, onShowTerminal, onNavigate = () => undefined, onActivity = () => undefined, onPipeline = () => undefined, onShownStage, onContextChange }: WorkbenchProps) {
+export function Workbench({ backend, restoreProject = true, selected, newWorkRequest = 0, newWorkAsChat = false, newChatPrompt = '', viewMode = 'professional', historyOpenRequest, projectOpenRequest, stageViewRequest, onOpenPipeline, onRequestMode, onShowActivity, onShowWatchers, onShowTerminal, onNavigate = () => undefined, onActivity = () => undefined, onPipeline = () => undefined, onShownStage, onContextChange, chrome, pipelinesView = 'work', onPipelinesView }: WorkbenchProps) {
   const t = useT()
   const [store] = useState(createSessionStore)
   const [loadingHistory, setLoadingHistory] = useState(false)
@@ -404,8 +413,8 @@ export function Workbench({ backend, restoreProject = true, selected, newWorkReq
     setLoadingHistory(false)
     if (current.workspace) current.setWorkspace(current.workspace)
     newWorkPending.current = !current.workspace
-    onNavigate(current.workspace ? viewMode === 'casual' ? 'Conversas' : 'Pipelines' : 'Projetos')
-  }, [newWorkRequest, newChatPrompt, store, viewMode, loadingHistory])
+    onNavigate(current.workspace ? viewMode === 'casual' || newWorkAsChat ? 'Conversas' : 'Pipelines' : 'Projetos')
+  }, [newWorkRequest, newWorkAsChat, newChatPrompt, store, viewMode, loadingHistory])
 
   // Leaving a chat keeps what was typed in it, to come back when the chat is opened again.
   function stashDraft() {
@@ -650,7 +659,7 @@ export function Workbench({ backend, restoreProject = true, selected, newWorkReq
   const conversation = state.session?.purpose === 'preparation'
     ? <section className="setup-step"><h2>{t('Preparação do trabalho')}</h2><p className="muted">{t('A conversa de Discovery, SPEC e Plan está na área do trabalho.')}</p><button type="button" className="touch-target primary-button" onClick={() => onNavigate('Pipelines')}>{t('Abrir documentos e atividade')}</button></section>
     : state.session
-    ? <ConversationPane sessionKey={state.session?.id} commands={commands} state={state} loadingHistory={loadingHistory} cancelPending={cancelPending} permissionControl={state.workspace ? <PermissionPicker backend={backend} workspace={state.workspace} onWorkspaceUpdated={workspace => store.setState({ workspace })} /> : undefined} viewMode={viewMode} backendLabel={backendLabel(state)} modelBar={modelBar} projectControl={viewMode === 'casual' && state.workspace ? <ChatProjectPicker backend={backend} workspace={state.workspace} disabled={loadingHistory} onPick={path => void switchProject(path)} /> : undefined} switchModel={chatChoice.changed ? { usable: chatChoice.usable, onReset: chatChoice.reset } : undefined} delegationParentId={delegation?.parentSessionId} delegation={delegation} queuedTask={queuedTask} onPrepareDelegatedTask={() => { if (!store.getState().draft && queuedTask) store.getState().setDraft(queuedTask) }} onOpenParent={() => { if (delegation) void openDelegatedSession(delegation.parentSessionId).catch(failure => store.setState({ error: errorMessage(failure) })) }} onDraft={updateDraft} onPrompt={text => { const attached = attachments.block(); attachments.clear(); void sendPrompt(text, attached) }}
+    ? <ConversationPane speaker={state.session.purpose === 'code' ? { kind: 'code', name: 'Coder' } : state.session.purpose === 'evaluation' ? { kind: 'eval', name: 'QA' } : undefined} sessionKey={state.session?.id} commands={commands} state={state} loadingHistory={loadingHistory} cancelPending={cancelPending} permissionControl={state.workspace ? <PermissionPicker backend={backend} workspace={state.workspace} onWorkspaceUpdated={workspace => store.setState({ workspace })} /> : undefined} viewMode={viewMode} backendLabel={backendLabel(state)} modelBar={modelBar} projectControl={viewMode === 'casual' && state.workspace ? <ChatProjectPicker backend={backend} workspace={state.workspace} disabled={loadingHistory} onPick={path => void switchProject(path)} /> : undefined} switchModel={chatChoice.changed ? { usable: chatChoice.usable, onReset: chatChoice.reset } : undefined} delegationParentId={delegation?.parentSessionId} delegation={delegation} queuedTask={queuedTask} onPrepareDelegatedTask={() => { if (!store.getState().draft && queuedTask) store.getState().setDraft(queuedTask) }} onOpenParent={() => { if (delegation) void openDelegatedSession(delegation.parentSessionId).catch(failure => store.setState({ error: errorMessage(failure) })) }} onDraft={updateDraft} onPrompt={text => { const attached = attachments.block(); attachments.clear(); void sendPrompt(text, attached) }}
       contextUse={state.session?.contextWindow ? { used: contextInUse(state.events), window: state.session.contextWindow } : undefined} onCompact={() => void compactNow()}
       queued={focusedQueue} onQueue={queueMessage} onUnqueue={unqueueMessage} attachments={attachments.items} onAttach={files => void attachments.attach(files)} onRemoveAttachment={attachments.remove} attachError={attachments.error} onResolve={(approvalId, allow) => { void run(id => backend.approve(id, approvalId, allow)) }} onCancel={cancel} onRetry={retryReplay} onContinue={text => continueInNewChat(text, chatChoice.changed ? chatChoice.choice : undefined)} onPipelineChoice={choosePipeline} onLoadOlder={() => loadOlderTurns(backend, store).catch(failure => store.setState({ error: errorMessage(failure) }))} watching={chatWatchers.items.filter(item => item.sessionId === state.session?.id && (item.status === 'watching' || !item.delivered)).length} onShowWatchers={onShowWatchers} onNewWork={recoveryPrompt => {
       if (!state.workspace || state.readOnly && loadingHistory) return
@@ -934,7 +943,12 @@ export function Workbench({ backend, restoreProject = true, selected, newWorkReq
     <button type="button" className="touch-target primary-button" onClick={() => { setCurrentPipeline(agentPipeline); setAgentPipeline(undefined); onNavigate('Pipelines') }}>{t('Abrir')}</button>
     <button type="button" className="touch-target icon-button" aria-label={t('Dispensar aviso do pipeline')} onClick={() => setAgentPipeline(undefined)}><X aria-hidden="true" /></button>
   </div>
-  return <>{memoryPrompt}{agentPipelineNotice}<WorkArea selected={selected} workState="empty" project={project} compact={viewMode==='casual' && selected==='Conversas'}
+  // The conversation's own header: the work it carries, or what the person first asked.
+  const firstRequest = state.messages.find(message => message.kind === 'user')
+  const heading: AreaHeading | undefined = !state.session ? undefined
+    : sessionPipeline ? { kind: sessionPipeline.currentStage || 'done', title: sessionPipeline.title, status: chrome?.stageStatus?.text ?? workProgress(sessionPipeline), waiting: chrome?.stageStatus?.waiting ?? waitsForPerson(sessionPipeline) }
+      : { kind: 'agent', title: plainTitle(state.session.title) ?? plainTitle(firstRequest && 'text' in firstRequest ? firstRequest.text : '') ?? t('Nova conversa'), status: backendLabel(state) ?? t('Conversa livre') }
+  return <>{memoryPrompt}{agentPipelineNotice}<WorkArea heading={heading} chrome={chrome} selected={selected} workState="empty" project={project} compact={viewMode==='casual' && selected==='Conversas'}
     panels={[conversation, <ArtifactPane messages={state.messages} events={state.events} backend={backend} sessionId={state.session?.id} pipeline={sessionPipeline} onPipelines={() => onNavigate('Pipelines')} />, <MetricsPane events={state.events} />]}
     projectContent={<ProjectsPage backend={backend} currentWorkspaceId={state.workspace?.id} busy={startingSession} onOpen={openProject} />}
     settingsContent={<SettingsPage backend={backend} backends={state.backends} connectionState={state.connectionState} workspace={state.workspace} onWorkspaceUpdated={workspace => store.setState({ workspace })} onBackendSaved={saved => store.getState().addBackend(saved)} onDefaultSaved={() => {

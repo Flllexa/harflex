@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Backend, Session, Workspace } from '../lib/backend'
 import { createFakeBackend, sessionMetadata } from '../test/fakeBackend'
-import { CasualSidebar } from './CasualSidebar'
+import { ChatsPane } from './ChatsPane'
 
 afterEach(cleanup)
 
@@ -35,7 +35,7 @@ function renderSidebar(overrides: Partial<Parameters<typeof CasualSidebar>[0]> =
     onClose: vi.fn(),
     ...overrides,
   }
-  const view = render(<CasualSidebar {...props} />)
+  const view = render(<ChatsPane {...props} />)
   return { ...view, backend, props }
 }
 
@@ -267,7 +267,7 @@ describe('CasualSidebar', () => {
     })
     expect(await screen.findByRole('button', { name: /Conversa session-1/ })).toBeInTheDocument()
     hasMessage = true
-    rerender(<CasualSidebar {...props} activeSessionId={session.id} activeSessionUpdatedAt={session.updatedAt} historyHasUserMessage />)
+    rerender(<ChatsPane {...props} activeSessionId={session.id} activeSessionUpdatedAt={session.updatedAt} historyHasUserMessage />)
     expect(await screen.findByRole('button', { name: /Criar TODO no projeto/ })).toBeInTheDocument()
     expect(backend.listSessions).toHaveBeenCalledTimes(2)
   })

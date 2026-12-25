@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { IonPicker } from '../components/IonPicker'
-import '../styles/global.css'
+import '../styles/app.css'
 
 function Fixture() {
   const [value, setValue] = useState('b')

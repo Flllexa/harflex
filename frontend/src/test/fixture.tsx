@@ -1,7 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from '../app/App'
-import '../styles/global.css'
+import '../styles/app.css'
 import { createFakeBackend } from './fakeBackend'
 import { createApprovalReplayBackend, createReplayBackend } from './replayBackend'
 import { createFoundationBackend } from './foundationBackend'

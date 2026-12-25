@@ -1,4 +1,4 @@
-import { Check, ChevronRight, CircleDashed, CircleSlash, LoaderCircle, ShieldAlert, TriangleAlert, Wrench } from 'lucide-react'
+import { Check, ChevronRight, CircleDashed, CircleSlash, FileText, LoaderCircle, Pencil, Search, ShieldAlert, SquareTerminal, TriangleAlert, Wrench, type LucideIcon } from 'lucide-react'
 import type { ToolCallView, ToolStatus } from '../../state/session'
 import { DiffView } from '../../components/DiffView'
 import { t, useT } from '../../i18n'
@@ -51,18 +51,22 @@ export function toolTarget(args: unknown): string {
   return ''
 }
 
+// What the call does, at a glance: reading, looking for something, changing a file or running a command.
+const toolIcons: Record<string, LucideIcon> = { read: FileText, ls: Search, find: Search, grep: Search, knowledge_search: Search, write: Pencil, edit: Pencil, bash: SquareTerminal, powershell: SquareTerminal }
+
 export function ToolCallCard({ call }: { call: ToolCallView }) {
   const t = useT()
   const Icon = statusIcon[call.status]
+  const KindIcon = toolIcons[call.name.toLowerCase()] ?? Wrench
   const target = toolTarget(call.arguments)
   const output = call.output || call.result
   const failure = toolFailureText(call)
   const diffLines = call.diff ? call.diff.split('\n').length : 0
   const heading = <>
-    <Wrench aria-hidden="true" />
+    <KindIcon aria-hidden="true" />
     <strong className="mono">{call.name}</strong>
     {target && <span className="mono tool-target">{target}</span>}
-    <span className="tool-status"><Icon aria-hidden="true" />{t(statusCopy[call.status])}</span>
+    <span className="tool-status"><Icon aria-hidden="true" /><span className={call.status === 'completed' ? 'visually-hidden' : undefined}>{t(statusCopy[call.status])}</span></span>
   </>
   // A call that went well is one row; the row itself opens what the tool printed.
   const quiet = !!output && !failure

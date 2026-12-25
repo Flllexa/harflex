@@ -36,7 +36,7 @@ export type ComposerProps = {
 
 const maxHeight = 240
 
-/** The chat box, as in Claude Code: attach on the left, the text, stop or send on the right; settings quietly underneath. */
+/** The chat box: the text on top; under it, what the next message carries and who answers it; send, or stop, at the end. */
 export function ChatComposer({ id, label, value, onChange, onSend, canSend, placeholder, disabled = false, maxLength, running = false, stopping = false, onStop, onQueue, queued = [], onUnqueue, attachments = [], onAttach, onRemoveAttachment, notices, footerStart, footerEnd, inputRef, sendLabel }: ComposerProps) {
   const t = useT()
   const box = useRef<HTMLTextAreaElement | null>(null)
@@ -78,7 +78,8 @@ export function ChatComposer({ id, label, value, onChange, onSend, canSend, plac
         {onUnqueue && <button type="button" className="chat-composer-chip-remove" aria-label={t('Tirar da fila: {text}', { text })} onClick={() => onUnqueue(index)}><X aria-hidden="true" /></button>}
       </li>)}
     </ol>}
-    <form className="chat-composer-box" onSubmit={event => { event.preventDefault(); if (canSend) onSend() }}>
+    {/* The pickers in the box open dialogs with forms of their own, whose submit would bubble up to this one. */}
+    <form className="chat-composer-box" onSubmit={event => { if (event.target !== event.currentTarget) return; event.preventDefault(); if (canSend) onSend() }}>
       {notices && <div className="chat-composer-notices">{notices}</div>}
       {attachments.length > 0 && <ul className="chat-composer-attachments" aria-label={t('Anexos')}>
         {attachments.map(item => <li key={item.id} className="chat-composer-chip">
@@ -86,23 +87,20 @@ export function ChatComposer({ id, label, value, onChange, onSend, canSend, plac
           {onRemoveAttachment && <button type="button" className="chat-composer-chip-remove" aria-label={t('Remover {name}', { name: item.name })} onClick={() => onRemoveAttachment(item.id)}><X aria-hidden="true" /></button>}
         </li>)}
       </ul>}
+      <label className="visually-hidden" htmlFor={id}>{label}</label>
+      <textarea ref={setRefs} id={id} className="chat-composer-input" rows={1} value={value} maxLength={maxLength} disabled={disabled} placeholder={hint}
+        onChange={event => onChange(event.target.value)} onKeyDown={keyDown} onPaste={pasted} />
       <div className="chat-composer-row">
         {onAttach && <>
-          <button type="button" className="chat-composer-icon" aria-label={t('Anexar arquivos')} title={t('Anexar arquivos')} disabled={disabled} onClick={() => picker.current?.click()}><Plus aria-hidden="true" /></button>
+          <button type="button" className="chat-composer-icon chat-composer-attach" aria-label={t('Anexar arquivos')} title={t('Anexar arquivos')} disabled={disabled} onClick={() => picker.current?.click()}><Plus aria-hidden="true" /></button>
           <input ref={picker} type="file" multiple hidden aria-label={t('Arquivos para anexar')} onChange={event => { const files = [...event.target.files ?? []]; event.target.value = ''; if (files.length) onAttach(files) }} />
         </>}
-        <label className="visually-hidden" htmlFor={id}>{label}</label>
-        <textarea ref={setRefs} id={id} className="chat-composer-input" rows={1} value={value} maxLength={maxLength} disabled={disabled} placeholder={hint}
-          onChange={event => onChange(event.target.value)} onKeyDown={keyDown} onPaste={pasted} />
+        <div className="chat-composer-settings">{footerStart}{footerEnd}</div>
         {stoppable
           ? <button type="button" className="chat-composer-icon chat-composer-stop" aria-label={stopping ? t('Cancelando…') : t('Cancelar execução')} title={t('Cancelar execução')} disabled={stopping} onClick={event => { event.preventDefault(); event.stopPropagation(); onStop?.() }}><span aria-hidden="true" /></button>
           : <button type="submit" className="chat-composer-icon chat-composer-send" aria-label={sendLabel ?? t('Enviar')} title={sendLabel ?? t('Enviar')} disabled={!canSend}><ArrowUp aria-hidden="true" /></button>}
       </div>
     </form>
-    {(footerStart || footerEnd) && <div className="chat-composer-footer">
-      <div className="chat-composer-footer-start">{footerStart}</div>
-      <div className="chat-composer-footer-end">{footerEnd}</div>
-    </div>}
   </div>
 }
 

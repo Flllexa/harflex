@@ -1,56 +1,63 @@
-.pipeline-stage-button { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid transparent; background: transparent; color: inherit; text-align: left; border-radius: var(--radius-control); width: 100%; min-height: 52px; }
-.pipeline-stage-button > span { display: flex; flex-direction: column; gap: 4px; }
-.pipeline-stage-button > span > span { color: var(--muted); font-size: 12px; white-space: nowrap; }
-.pipeline-stage-button:not(:disabled):hover { background: var(--soft-mint); }
-.stage-viewed .pipeline-stage-button { border-color: var(--mint); }
+/* The stages of a work, in three groups. The bar reshapes itself by the width it has, not the window's, so it holds with
+   the side panel open: with room each stage says its name and status; without it only the current one does. */
+.pipeline { container: pipeline / inline-size; display: grid; gap: var(--space-3) var(--space-4); grid-template-columns: minmax(0, 1fr) auto; padding: var(--space-4) var(--space-6) var(--space-3); border-radius: var(--radius-panel); }
+.pipeline:focus-visible { outline-offset: -2px; }
+.pipeline-heading { min-width: 0; }
+.pipeline-heading h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; }
+.pipeline-heading p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.pipeline-now { align-self: center; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.pipeline-line { grid-column: 1 / -1; display: flex; min-width: 0; margin: 0; padding: 22px 0 0; list-style: none; }
+.pipeline-line li { position: relative; flex: 1 1 0; min-width: 0; padding: 4px 0; background: var(--surface-1); }
+.pipeline-line li[aria-current] { flex-grow: 1.5; }
+.pipeline-group-start { padding-left: 4px !important; border-radius: 18px 0 0 18px; }
+.pipeline-group-start:not(:first-child) { margin-left: 10px; }
+.pipeline-group-end { padding-right: 4px !important; border-radius: 0 18px 18px 0; }
+.pipeline-group-start.pipeline-group-end { border-radius: 18px; }
+.pipeline-group-label { position: absolute; bottom: calc(100% + 4px); left: 12px; color: var(--muted); font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; }
+.pipeline-stage-button { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-width: 0; min-height: 52px; padding: 0 var(--space-2); border-radius: 14px; text-align: left; }
+.pipeline-stage-button:hover:not(:disabled) { background: color-mix(in srgb, var(--surface-2) 60%, transparent); }
 .pipeline-stage-button:disabled { opacity: 1; cursor: default; }
-.stage-working .pipeline-stage-button svg, .stage-working .pipeline-stage-button > span > span { color: var(--cyan); }
-.stage-working .pipeline-stage-button svg { animation: stage-pulse 1.4s ease-in-out infinite; }
-.stage-ready .pipeline-stage-button { background: var(--soft-mint); }
-.stage-ready .pipeline-stage-button > span > span { color: var(--mint); }
-.stage-failed .pipeline-stage-button > span > span { color: var(--danger); }
-@keyframes stage-pulse { 50% { opacity: .35; } }
-@media (prefers-reduced-motion: reduce) { .stage-working .pipeline-stage-button svg { animation: none; } }
+.pipeline-line li[aria-current] .pipeline-stage-button { background: var(--surface-2); }
+.stage-viewed:not([aria-current]) .pipeline-stage-button { box-shadow: inset 0 0 0 1px var(--border); }
+.pipeline-seal { position: relative; flex: none; display: grid; }
+.pipeline-seal-mark { position: absolute; right: -4px; bottom: -3px; width: 14px; height: 14px; padding: 2px; border-radius: 50%; background: var(--surface-1); color: var(--mint); stroke-width: 3; }
+.stage-failed .pipeline-seal-mark { color: var(--danger); }
+.pipeline-stage-text { display: flex; flex-direction: column; min-width: 0; }
+.pipeline-stage-text strong, .pipeline-stage-text > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pipeline-stage-text strong { font-size: 14px; line-height: 18px; font-weight: 500; }
+.pipeline-stage-text > span { color: var(--muted); font-size: 12px; line-height: 16px; }
+.pipeline-line li[aria-current] strong { font-weight: 600; }
+.stage-pending strong, .stage-skipped strong { color: var(--muted); }
+.stage-skipped strong { text-decoration: line-through; }
+.stage-current .pipeline-stage-text > span { color: var(--text-2); }
+.stage-working .pipeline-stage-text > span { color: var(--cyan); }
+.stage-ready .pipeline-stage-text > span { color: var(--amber); }
+.stage-failed .pipeline-stage-text > span { color: var(--danger); }
+.stage-working .pipeline-seal { animation: stage-pulse 1.6s ease-in-out infinite; }
+@keyframes stage-pulse { 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .stage-working .pipeline-seal { animation: none; } }
 
-/* The bar reshapes itself by the width it has, not the window's, so it holds with the side panel open. With room, the
-   seven stages sit on one line (from 1040px of room), a node with its name under it, and the card beside it says where the work stands; narrow,
-   they gather into Preparação, Execução and Entrega, and only the current stage keeps its name and status. */
-.pipeline { container: pipeline / inline-size; }
-.pipeline .pipeline-line { flex: 1 1 auto; min-width: 0; justify-content: flex-start; align-items: flex-start; gap: 0; }
-.pipeline .pipeline-line li { position: relative; flex: 1 1 0; min-width: 72px; flex-direction: column; align-items: stretch; gap: 0; }
-.pipeline .pipeline-line li + li::before { content: ''; position: absolute; top: 20px; left: -50%; width: 100%; height: 1px; background: var(--border); }
-.pipeline .pipeline-line li.stage-completed + li::before { background: var(--mint); }
-.pipeline .pipeline-line .pipeline-stage-button { position: relative; z-index: 1; flex-direction: column; justify-content: flex-start; align-items: center; gap: 4px; padding: 4px 2px; min-height: 44px; text-align: center; }
-.pipeline .pipeline-line .pipeline-stage-button svg { flex: none; border-radius: 50%; background: var(--ion-void); }
-.pipeline .pipeline-line .pipeline-stage-button > span { align-items: center; }
-.pipeline .pipeline-line .pipeline-stage-button strong { white-space: nowrap; }
-/* On the line the card says the current status, so each node keeps its status only for screen readers. */
-.pipeline .pipeline-line .pipeline-stage-button > span > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.pipeline .pipeline-line .pipeline-group-label { display: none; }
-.stage-skipped .pipeline-stage-button { opacity: .5; }
-.stage-skipped .pipeline-stage-button strong { text-decoration: line-through; text-decoration-color: var(--muted); }
-.pipeline-now { flex: 0 1 34ch; min-width: 18ch; margin: 0; padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-2); color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@container pipeline (max-width: 1039px) {
+@container pipeline (max-width: 820px) {
   .pipeline-now { display: none; }
-  .pipeline .pipeline-line { gap: var(--space-1); align-items: center; }
-  .pipeline .pipeline-line li { flex: none; min-width: 0; flex-direction: row; align-items: center; gap: var(--space-1); }
-  .pipeline .pipeline-line li + li::before { display: none; }
-  .pipeline .pipeline-line .pipeline-group-start:not(:first-child) { margin-left: var(--space-4); }
-  .pipeline .pipeline-line .pipeline-group-label { display: block; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-  .pipeline .pipeline-line .pipeline-stage-button { flex-direction: row; width: auto; min-width: 44px; padding: 8px; }
-  .pipeline .pipeline-line li:not([aria-current]) .pipeline-stage-button > span { display: none; }
-  .pipeline .pipeline-line li[aria-current] .pipeline-stage-button { width: auto; padding: 4px 12px 4px 6px; border-color: var(--mint); background: var(--soft-mint); border-radius: var(--radius-control); }
-  .pipeline .pipeline-line li[aria-current] .pipeline-stage-button > span { align-items: flex-start; }
-  .pipeline .pipeline-line li[aria-current] .pipeline-stage-button > span > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-  .pipeline .pipeline-line .pipeline-group-start:not(:first-child) { margin-left: var(--space-3); }
+  .pipeline-line { overflow-x: auto; scrollbar-width: none; }
+  .pipeline-line li:not([aria-current]) .pipeline-stage-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pipeline-line li:not([aria-current]) { flex: 1 1 44px; }
+  .pipeline-line li:not([aria-current]) .pipeline-stage-button { justify-content: center; min-width: 40px; padding-inline: 2px; }
+  .pipeline-line li[aria-current] { flex: 3 1 130px; }
 }
-/* A mouse or trackpad needs less than the 44px touch target, so the grouped bar fits beside the toolbar. */
-@container pipeline (max-width: 1039px) {
-  @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
-    .pipeline .pipeline-line li:not([aria-current]) .pipeline-stage-button { min-width: 32px; min-height: 32px; padding: 6px; }
-  }
+@container pipeline (max-width: 420px) {
+  .pipeline-line { padding-top: 0; }
+  .pipeline-group-label { display: none; }
+  .pipeline-group-start:not(:first-child) { margin-left: 4px; }
+  .pipeline-line li:not([aria-current]) .pipeline-stage-button { min-width: 0; }
 }
 
-/* A size container has no width of its own, so the header that holds the bar takes the whole row instead of shrinking
-   to its content (between 768 and 1023px it sits in a column with align-self: start). */
-.shell-header { width: 100%; }
+/* In the conversation's header the stages are the seals alone; each still opens its stage. */
+.pipeline.is-compact { container: none; display: block; flex: none; padding: 0; border-radius: 999px; }
+.is-compact .pipeline-line { padding: 0; }
+.is-compact .pipeline-line li { flex: none; padding: 0; background: transparent; }
+.is-compact .pipeline-group-start, .is-compact .pipeline-group-end { padding: 0 !important; }
+.is-compact .pipeline-group-start:not(:first-child) { margin-left: 4px; }
+.is-compact .pipeline-group-label, .is-compact .pipeline-seal-mark { display: none; }
+.is-compact .pipeline-stage-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.is-compact .pipeline-stage-button { justify-content: center; width: 30px; min-height: 32px; padding: 0; border-radius: 10px; }

@@ -4,7 +4,7 @@ import App from './app/App'
 import { wailsBackend } from './lib/wailsBackend'
 import { markPlatform } from './lib/platform'
 import { applyTheme, readTheme } from './state/theme'
-import './styles/global.css'
+import './styles/app.css'
 
 markPlatform()
 applyTheme(readTheme(), false)

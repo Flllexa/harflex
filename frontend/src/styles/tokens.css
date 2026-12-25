@@ -1,56 +1,102 @@
 :root {
   color-scheme: dark;
-  --ion-void: #080b0d;
-  --forge: #12171a;
-  --border: #273036;
-  --mint: #5cf2a6;
-  --cyan: #39bff8;
-  --paper: #f1f5f4;
-  --muted: #82908c;
-  --soft-mint: #16382a;
+  /* Surfaces, from the window's frame to the selected item. Regions separate by these tones, not by frames. */
+  --frame: #0b0c0c;
+  --canvas: #161817;
+  --surface-1: #1f2221;
+  --surface-2: #292d2b;
+  --hairline: #262a28;
+  --border: #343937;
+  /* A text field sits one step away from what holds it: panels set it back to the canvas. */
+  --field: var(--surface-1);
+  --paper: #f1f3f2;
+  --text-2: #bcc1be;
+  --muted: #969c99;
+  /* Creating and sending are the neutral action; mint only moves the work forward or says it went well. */
+  --primary: #f1f3f2;
+  --on-primary: #121413;
+  --mint: #6ee7ab;
+  --mint-fill: #5fe0a0;
+  --on-mint: #0b1a12;
+  --soft-mint: #1b3126;
+  /* Something running, and links to evidence. */
+  --cyan: #8ab8ff;
+  --soft-cyan: #1d2838;
   /* Failures, denials and removed diff lines only; never decorative. */
-  --danger: #f2777a;
-  --soft-danger: #3a1c1e;
-  /* Waiting on the person (approvals); never decorative. */
-  --amber: #f2c94c;
+  --danger: #f58282;
+  --soft-danger: #382122;
+  /* Waiting on the person (approvals, questions); never decorative. */
+  --amber: #ecca63;
+  --soft-amber: #322c1a;
   --shadow: #0008;
+  /* One color per stage, always with its own shape (StageSeal). The -text pair reads as text on the canvas. */
+  --stage-ink: #101312;
+  --stage-discovery: #7fb2ff;
+  --stage-spec: #b3a5fb;
+  --stage-brainstorm: #f09cc4;
+  --stage-plan: #e8c75c;
+  --stage-code: #f59f64;
+  --stage-eval: #5fd0dc;
+  --stage-prs: #5fe0a0;
+  --stage-agent: #dfe4e1;
+  --stage-agent-ink: #161817;
+  --stage-discovery-text: #8fbcff;
+  --stage-spec-text: #bdb1fc;
+  --stage-brainstorm-text: #f3abcd;
+  --stage-plan-text: #e8c75c;
+  --stage-code-text: #f7ab76;
+  --stage-eval-text: #6fd6e1;
+  --stage-prs-text: #6ee7ab;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
+  --space-5: 20px;
   --space-6: 24px;
-  --radius-control: 8px;
-  --radius-panel: 12px;
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --radius-control: 12px;
+  --radius-panel: 20px;
+  --radius-sheet: 20px;
+  --radius-pill: 999px;
+  --radius-bubble: 20px;
+  /* Touch keeps 44px targets; a mouse in a wide window gets the compact size (controls.css). */
+  --control: 44px;
+  --font-sans: 'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Consolas, monospace;
   --focus-ring: 2px solid var(--mint);
-  /* Layout refresh: surfaces separate by tone and space; lines are hairlines, never frames. */
-  --canvas: #0a0d0f;
-  --surface-1: #11161a;
-  --surface-2: #161c21;
-  --hairline: #1e262b;
-  --shadow-float: 0 1px 0 #ffffff08 inset, 0 12px 32px -12px #000c, 0 2px 8px -2px #0008;
-  --radius-bubble: 16px;
+  --shadow-float: 0 12px 32px -12px #000c, 0 2px 8px -2px #0008;
 }
 
-/* The light theme keeps the same roles; accents darken so they read as text on white and carry white text as fills. */
+/* The light theme keeps the same roles; accents darken so they read as text on white. */
 :root[data-theme="light"] {
   color-scheme: light;
-  --ion-void: #f4f6f5;
-  --forge: #ffffff;
-  --border: #d5ddda;
-  --mint: #087f4d;
-  --cyan: #0a6fae;
-  --paper: #121a17;
-  --muted: #5a6864;
-  --soft-mint: #dcf2e6;
-  --danger: #c2363b;
-  --soft-danger: #fbe4e4;
-  --amber: #9a6500;
+  --frame: #e4e8e6;
+  --canvas: #ffffff;
+  --surface-1: #f3f5f4;
+  --surface-2: #e1e6e3;
+  --hairline: #e3e7e5;
+  --border: #ccd3cf;
+  --paper: #141816;
+  --text-2: #454d49;
+  --muted: #5b645f;
+  --primary: #141816;
+  --on-primary: #ffffff;
+  --mint: #08703f;
+  --soft-mint: #daf5e6;
+  --cyan: #1c5fc4;
+  --soft-cyan: #e2ecfb;
+  --danger: #b52b32;
+  --soft-danger: #fbe6e6;
+  --amber: #7d5700;
+  --soft-amber: #fbf1d6;
   --shadow: #1a2a2433;
-  --canvas: #f6f8f7;
-  --surface-1: #ffffff;
-  --surface-2: #eef2f0;
-  --hairline: #e3e9e6;
+  --stage-agent: #2a302d;
+  --stage-agent-ink: #ffffff;
+  --stage-discovery-text: #1c5fc4;
+  --stage-spec-text: #5b46c9;
+  --stage-brainstorm-text: #a93373;
+  --stage-plan-text: #7d5700;
+  --stage-code-text: #9c450a;
+  --stage-eval-text: #0b6b77;
+  --stage-prs-text: #08703f;
   --shadow-float: 0 12px 32px -14px #1a2a2440, 0 2px 6px -2px #1a2a2422;
 }
