@@ -148,8 +148,8 @@ export function PipelinePRsPanel({ backend, backends, run, workspaceId, defaultB
     <div className="pipeline-actions">
       {hasAgentRun && onOpenSession && <button type="button" className="touch-target secondary-button" onClick={() => void openConversation()} disabled={pending}><MessageSquare aria-hidden="true" />{t('Abrir a conversa dos PRs')}</button>}
       {working && activity?.sessionId && <StopRun backend={backend} sessionId={activity.sessionId} label={t('Parar a IA')} />}
-      <button type="button" className="touch-target primary-button" onClick={() => void approveAndOpen()} disabled={pending || working || applying || !backendId || (!!configuredModel && !selection)}><GitPullRequest aria-hidden="true" />{applying ? t('Aplicando o patch…') : hasAgentRun ? t('Pedir outra rodada à IA') : applied ? t('Abrir PRs com a IA') : t('Aprovar e abrir os PRs')}</button>
-      {finished && !reviewing && <button type="button" className="touch-target primary-button" onClick={() => onFinish('completed')} disabled={pending}><Check aria-hidden="true" />{t('Concluir PRs')}</button>}
+      <button type="button" className="touch-target primary-button advance-button" onClick={() => void approveAndOpen()} disabled={pending || working || applying || !backendId || (!!configuredModel && !selection)}><GitPullRequest aria-hidden="true" />{applying ? t('Aplicando o patch…') : hasAgentRun ? t('Pedir outra rodada à IA') : applied ? t('Abrir PRs com a IA') : t('Aprovar e abrir os PRs')}</button>
+      {finished && !reviewing && <button type="button" className="touch-target primary-button advance-button" onClick={() => onFinish('completed')} disabled={pending}><Check aria-hidden="true" />{t('Concluir PRs')}</button>}
     </div>
     <PullRequestCards backend={backend} pipelineId={run.id} permissionProfile={permissionProfile} permissionControl={permissionControl} />
     {!skipping ? <button type="button" className="touch-target text-button pipeline-skip" onClick={() => setSkipping(true)} disabled={pending || working}>{t('Pular os PRs')}</button> : <div className="pipeline-skip-confirm">

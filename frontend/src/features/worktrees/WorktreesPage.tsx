@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CheckCircle2, FolderGit2, GitBranch, GitCommitHorizontal, Lock, RefreshCw, ShieldAlert, Sparkles, Trash2 } from 'lucide-react'
+import { CheckCircle2, FolderGit2, GitCommitHorizontal, Lock, RefreshCw, ShieldAlert, Sparkles, Trash2 } from 'lucide-react'
 import { errorMessage, type Backend, type BackendOption, type Worktree, type WorktreeGroup, type WorktreeList, type WorktreeSavePlan } from '../../lib/backend'
 import { t, useT } from '../../i18n'
 import { DeleteWorktreeDialog, Rich, SaveWithAIDialog, type SaveWithAIOptions } from './WorktreeDialogs'
@@ -56,12 +56,12 @@ function WorktreeRows({ list, label, openPath, busy, pruning, onDelete, onSave, 
   // Only one with something to save (pending changes or commits the base lacks); a merged, clean one is just deletable.
   const waitsForMain = (item: Worktree) => !item.isMain && !item.canDelete && (item.changed > 0 || item.ahead > 0) && !item.canSaveWithAi && !!mainItem &&
     item.saveBlockers.length > 0 && item.saveBlockers.every(blocker => blocker.code === 'base_dirty')
-  return <ul className="worktree-list" aria-label={label} aria-busy={busy}>
+  return <ul className="page-rows worktree-list" aria-label={label} aria-busy={busy}>
     {list.items.map(item => {
       const open = item.isCurrent || (!!openPath && item.path === openPath)
       return <li key={item.path} className={`worktree-row${item.isMain ? ' is-main' : item.canDelete ? ' is-clear' : ' is-held'}`}>
         <div className="worktree-main">
-          <div className="worktree-title"><GitBranch aria-hidden="true" /><strong title={worktreeTitle(item)}>{worktreeTitle(item)}</strong>
+          <div className="worktree-title"><strong className="mono" title={worktreeTitle(item)}>{worktreeTitle(item)}</strong>
             {item.isMain && <span className="status-chip">{t('Principal')}</span>}
             {open && <span className="status-chip status-ready">{t('Projeto aberto')}</span>}
             {item.locked && <span className="status-chip"><Lock aria-hidden="true" />{t('Travado')}</span>}</div>
@@ -75,7 +75,7 @@ function WorktreeRows({ list, label, openPath, busy, pruning, onDelete, onSave, 
         <Verdict item={item} base={list.base} />
         <div className="worktree-actions">
           {item.canDelete && !open && <button type="button" className="touch-target danger-button" onClick={() => onDelete(item)}><Trash2 aria-hidden="true" />{t('Excluir…')}</button>}
-          {item.canSaveWithAi && item.isMain && <button type="button" className="touch-target primary-button" onClick={() => onSave(item)}><GitCommitHorizontal aria-hidden="true" />{t('Enviar para uma branch remota com a IA…')}</button>}
+          {item.canSaveWithAi && item.isMain && <button type="button" className="touch-target secondary-button" onClick={() => onSave(item)}><GitCommitHorizontal aria-hidden="true" />{t('Enviar para uma branch remota com a IA…')}</button>}
           {item.canSaveWithAi && !item.isMain && <button type="button" className="touch-target primary-button" onClick={() => onSave(item)}><Sparkles aria-hidden="true" />{t('Salvar na branch remota com a IA…')}</button>}
           {waitsForMain(item) && <button type="button" className="touch-target primary-button" onClick={() => onSave(mainItem!)}><GitCommitHorizontal aria-hidden="true" />{t('Commitar o principal com a IA…')}</button>}
           {item.missing && <button type="button" className="touch-target secondary-button" disabled={pruning} onClick={onPrune}>{pruning ? t('Limpando…') : t('Limpar registro')}</button>}
@@ -153,9 +153,9 @@ export function WorktreesPage({ backend, workspaceId, backends, defaultBackendId
   return <div className="worktrees-page">
     <div className="destination-heading"><div><h2>{t('Worktrees')}</h2><p className="muted">{t('As pastas de trabalho dos repositórios. Só se exclui o que está salvo e mesclado; o resto pode ser salvo pela IA.')}</p></div>
       <div className="worktree-heading-actions">
-        <div className="worktree-scope" role="group" aria-label={t('Quais worktrees mostrar')}>
-          <button type="button" className="touch-target secondary-button" aria-pressed={scope === 'project'} onClick={() => setScope('project')}>{t('Este projeto')}</button>
-          <button type="button" className="touch-target secondary-button" aria-pressed={scope === 'all'} onClick={() => setScope('all')}>{t('Todos os projetos')}</button>
+        <div className="segmented" role="group" aria-label={t('Quais worktrees mostrar')}>
+          <button type="button" className="touch-target segment" aria-pressed={scope === 'project'} onClick={() => setScope('project')}>{t('Este projeto')}</button>
+          <button type="button" className="touch-target segment" aria-pressed={scope === 'all'} onClick={() => setScope('all')}>{t('Todos os projetos')}</button>
         </div>
         {(scope === 'all' || workspaceId) && <button type="button" className="touch-target secondary-button" disabled={scope === 'all' ? all.state === 'loading' : state === 'loading'}
           onClick={() => { setNotice(''); void (scope === 'all' ? all.refresh() : refresh()) }}><RefreshCw aria-hidden="true" />{t('Atualizar')}</button>}

@@ -9,6 +9,7 @@ import { installAuthoringStageFixture } from './authoringStageFixture'
 import { installPipelineDesignFixture } from './pipelineDesignFixture'
 import { installWorktrees } from './worktreeFixture'
 import { installShowcase, showcaseDocuments, type ShowcaseView } from './showcaseFixture'
+import { installLibrary } from './libraryFixture'
 import type { Agent, AgentEvent, Brainstorm, ChannelMessage, ChatCommandEvent, Delegation, KnowledgeDocument, KnowledgeEmbeddingProfile, LocalChannel, MCPServer, Pipeline, PipelineLocalTest, PipelineRole, PipelineStage, ProviderProfile, Schedule, ScheduleJob, Skill, Workflow, WorkflowRun } from '../lib/backend'
 import { stageOrder } from '../lib/pipelineStages'
 
@@ -25,6 +26,8 @@ const fake = createFakeBackend()
 const backend = foundation ?? (scenario === 'approval-cancel' ? createApprovalReplayBackend()
   : scenario === 'replay' || scenario === 'replay-outage' ? createReplayBackend(scenario === 'replay-outage') : fake.backend)
 if (scenario === 'conversational-design') installPipelineDesignFixture(backend, sessionStorage, undefined, new URLSearchParams(window.location.search).get('demo') === 'todo' ? showcaseDocuments : undefined)
+// Every page around the work, with data in it (`scenario=library`).
+if (scenario === 'library') { installShowcase(backend, 'code'); installLibrary(backend) }
 if (scenario === 'showcase') installShowcase(backend, (new URLSearchParams(window.location.search).get('view') ?? 'code') as ShowcaseView)
 // The Coder stopped to ask, for pictures and checks of the Code bench conversation.
 if (new URLSearchParams(window.location.search).get('coder') === 'questions') {

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { KeyRound } from 'lucide-react'
 import { errorMessage, type Backend, type BackendOption, type ModelCatalogResult, type OpenRouterManagementKeyStatus, type ProviderProfile, type ProviderType } from '../../lib/backend'
 import { Modal } from '../../components/Modal'
 import { IonPicker } from '../../components/IonPicker'
@@ -266,10 +267,9 @@ export function ProviderDialog({ backend, onSaved, onClose, initial }: Props) {
     }
   }
 
-  return <Modal title={initial ? t('Editar provedor') : t('Configurar provedor')} titleId="provider-title" initialFocus={firstField} onClose={closeDialog}>
-      <p className="muted dialog-copy">{t('API compatível com OpenAI. Credenciais ficam no cofre do sistema.')}</p>
+  return <Modal title={initial ? t('Editar provedor') : t('Configurar provedor')} description={t('API compatível com OpenAI. Credenciais ficam no cofre do sistema.')} Icon={KeyRound} titleId="provider-title" initialFocus={firstField} onClose={closeDialog}>
       <p className="project-warning">{t('Mensagens e resultados de ferramentas seguem para a URL base escolhida. Confira o destino antes de usar um provedor externo.')}</p>
-      <form className="form-grid" onSubmit={submit}>
+      <form className="form-grid provider-form" onSubmit={submit}>
         <label>{t('Nome')}<input ref={firstField} required value={name} onChange={event => { invalidateCatalog(); setName(event.target.value) }} autoComplete="off" /></label>
         <IonPicker id="provider-type" label={t('Tipo de provedor')} value={providerType}
           onChange={next => { invalidateCatalog(); if (keyInput.current) keyInput.current.value = ''; if (managementKeyInput.current) managementKeyInput.current.value = ''; setManagementDraftPresent(false); setConfirmManagementClear(false); setProviderType(next as ProviderType); setClearCredential(false) }}
@@ -333,7 +333,7 @@ export function ProviderDialog({ backend, onSaved, onClose, initial }: Props) {
         {error && <p className="form-error" role="alert">{error}</p>}
         {saved && <p className="form-success" role="status">{t('Salvo:')} {saved}</p>}
         <div className="dialog-actions">
-          <button type="button" className="touch-target secondary-button" onClick={closeDialog}>{t('Fechar')}</button>
+          <button type="button" className="touch-target text-button" onClick={closeDialog}>{t('Fechar')}</button>
           <button type="submit" className="touch-target primary-button" disabled={saving || managementBusy || invalidLocalEndpoint}>{saving ? t('Salvando') : t('Salvar provedor')}</button>
         </div>
       </form>

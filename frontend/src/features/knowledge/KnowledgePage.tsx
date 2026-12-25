@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { FileSearch, FileText, FolderOpen, RefreshCw, Search, Trash2, Upload } from 'lucide-react'
+import { FileText, FolderOpen, RefreshCw, Search, Trash2, Upload } from 'lucide-react'
 import { errorCode, errorMessage, type Backend, type KnowledgeDocument, type KnowledgeEmbeddingProfile, type KnowledgeHit, type KnowledgeSearch } from '../../lib/backend'
 import { IonPicker } from '../../components/IonPicker'
 import { localeTag, t, useT } from '../../i18n'
@@ -18,6 +18,13 @@ function searchModeNames(): Record<KnowledgeSearch['mode'], string> {
   }
 }
 
+/** The snippet with the words of the search marked, so the reason it was found is seen at once. */
+function Marked({ text, query }: { text: string; query: string }) {
+  const words = query.split(/\s+/).filter(word => word.length > 2).map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  if (words.length === 0) return <>{text}</>
+  return <>{text.split(new RegExp(`(${words.join('|')})`, 'gi')).map((part, index) => index % 2 ? <mark key={index}>{part}</mark> : part)}</>
+}
+
 export function KnowledgePage({ backend, workspaceId, onProjects }: Props) {
   const t = useT()
   const [items, setItems] = useState<KnowledgeDocument[]>([])
@@ -26,6 +33,7 @@ export function KnowledgePage({ backend, workspaceId, onProjects }: Props) {
   const [query, setQuery] = useState('')
   const [documentId, setDocumentId] = useState('')
   const [hits, setHits] = useState<KnowledgeHit[]>([])
+  const [searched, setSearched] = useState('')
   const [searchMode, setSearchMode] = useState<KnowledgeSearch['mode']>('textual')
   const [embeddingProfile, setEmbeddingProfile] = useState<KnowledgeEmbeddingProfile>()
   const [profileLoading, setProfileLoading] = useState(false)
@@ -132,7 +140,7 @@ export function KnowledgePage({ backend, workspaceId, onProjects }: Props) {
     try {
       const result = await backend.searchKnowledgeDetailed({ workspaceId, documentId, query: query.trim(), limit: 20 })
       if (!activeRequest(current)) return
-      setHits(result.hits); setSearchMode(result.mode)
+      setHits(result.hits); setSearchMode(result.mode); setSearched(query.trim())
       setSearchState('ready')
     } catch (failure) { if (activeRequest(current)) { setHits([]); setSearchState('idle'); setError(errorMessage(failure)) } }
     finally { if (activeRequest(current)) setPending('') }
@@ -230,18 +238,34 @@ export function KnowledgePage({ backend, workspaceId, onProjects }: Props) {
   const profileDraftMatches = !!embeddingProfile?.configured && embeddingKind === embeddingProfile.kind && embeddingURL.trim() === embeddingProfile.baseUrl && embeddingModel.trim() === embeddingProfile.model
 
   // Once documents exist, searching them is the job; the forms for adding sources and tuning embeddings follow.
-  // The DOM order never changes (nothing remounts while the library loads); only the visual order does.
+  // The DOM order never changes (nothing remounts while the library loads); only a narrow window reorders it.
   return <div className={`knowledge-page${items.length > 0 ? ' is-library-first' : ''}`}>
     <div className="destination-heading knowledge-heading"><div><h2>{t('Conhecimento local')}</h2><p className="muted">{t('Fontes deste projeto, guardadas e pesquisadas nesta máquina.')}</p></div><span className="status-chip status-ready">{embeddingProfile?.progress.indexed ? t('Busca local') : t('Busca textual')}</span></div>
     {!workspaceId ? <div className="catalog-empty"><FolderOpen aria-hidden="true" /><strong>{t('Abra um projeto para indexar arquivos')}</strong><span className="muted">{t('A biblioteca pertence ao diretório autorizado que você escolher.')}</span><button type="button" className="touch-target primary-button" onClick={onProjects}>{t('Abrir projetos')}</button></div> : <>
+      <div className="page-split has-inspector">
+      <div className="page-main">
+      {state === 'loading' && <p className="muted" role="status">{t('Carregando biblioteca…')}</p>}
+      {state === 'error' && <div className="inline-error" role="alert"><p>{t('Não foi possível carregar a biblioteca.')}</p><button type="button" className="touch-target secondary-button" onClick={() => void refresh()}>{t('Tentar novamente')}</button></div>}
+      {state === 'ready' && <>
+        <section className="knowledge-search" aria-labelledby="knowledge-search-title"><div className="destination-heading"><div><h3 id="knowledge-search-title">{t('Buscar nos documentos')}</h3><p className="muted">{embeddingProfile?.progress.indexed ? t('Termos e vetores do modelo local configurado.') : t('Busca textual por termos. Vetores locais são opcionais.')}</p></div></div><form className="knowledge-search-form" onSubmit={search}><Search aria-hidden="true" /><label className="field"><span className="visually-hidden">{t('Buscar no conhecimento')}</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder={t('Termo ou expressão')} maxLength={256} required /></label><IonPicker id="knowledge-document" compact label={t('Documento')} value={documentId} onChange={setDocumentId} searchable options={[{ value: '', label: t('Todos os documentos') }, ...items.map(item => ({ value: item.id, label: item.path }))]} /><button type="submit" className="touch-target primary-button" disabled={!!pending || !query.trim() || items.length === 0}>{t('Buscar')}</button></form>
+          {searchState === 'loading' && <p role="status" className="muted">{t('Buscando trechos…')}</p>}
+          {searchState === 'ready' && <p className="knowledge-search-mode" role="status">{searchModeNames()[searchMode]}</p>}
+          {searchState === 'ready' && (hits.length === 0 ? <p className="muted knowledge-no-results">{t('Nenhum trecho encontrado para esta busca.')}</p> : <ol className="page-rows knowledge-results">{hits.map((hit, index) => <li key={`${hit.documentId}-${hit.lineStart}-${index}`} aria-label={t('Resultado em {path} linha {line}', { path: hit.path, line: hit.lineStart })}><div className="knowledge-result-source"><FileText aria-hidden="true" /><strong>{hit.path} · {t('linha')} {hit.lineStart}</strong></div><p className="knowledge-snippet"><Marked text={hit.snippet} query={searched} /></p><p className="muted knowledge-result-time">{t('Fonte modificada {date}', { date: formatDate(hit.sourceModifiedAt) })} · {t('indexada {date}', { date: formatDate(hit.indexedAt) })}</p></li>)}</ol>)}
+        </section>
+        <section className="knowledge-library" aria-labelledby="knowledge-library-title"><div className="destination-heading"><div><h3 id="knowledge-library-title">{t('Biblioteca')}</h3><p className="muted">{items.length} {items.length === 1 ? t('documento') : t('documentos')} {t('indexados')}</p></div><button type="button" className="touch-target secondary-button" onClick={() => void refresh()} disabled={!!pending} aria-label={t('Atualizar biblioteca')}><RefreshCw aria-hidden="true" />{t('Atualizar')}</button></div>
+          {items.length === 0 ? <div className="catalog-empty"><FileText aria-hidden="true" /><strong>{t('Nenhum documento indexado')}</strong><span className="muted">{t('Escolha um arquivo do projeto para começar.')}</span></div> : <ul className="page-rows knowledge-documents">{items.map(item => <li key={item.id} aria-label={t('Documento {path}', { path: item.path })} className="knowledge-document"><div className="knowledge-document-title"><FileText aria-hidden="true" /><strong>{item.path}</strong></div><dl className="knowledge-metadata"><div><dt>{t('Trechos')}</dt><dd>{item.chunkCount}</dd></div><div><dt>{t('Tamanho')}</dt><dd>{item.sourceSize.toLocaleString(localeTag())} {t('bytes')}</dd></div><div><dt>{t('Fonte modificada')}</dt><dd>{formatDate(item.sourceModifiedAt)}</dd></div><div><dt>{t('Indexado')}</dt><dd>{formatDate(item.indexedAt)}</dd></div></dl><div className="knowledge-document-actions"><button type="button" className="touch-target icon-button" onClick={() => void reindex(item)} disabled={!!pending} aria-label={t('Reindexar {path}', { path: item.path })} title={t('Reindexar')}><RefreshCw aria-hidden="true" /></button><button type="button" className="touch-target icon-button" onClick={() => void remove(item)} disabled={!!pending} aria-label={t('Remover {path} do índice', { path: item.path })} title={t('Remover do índice')}><Trash2 aria-hidden="true" /></button></div></li>)}</ul>}
+        </section>
+      </>}
+      </div>
+      <aside className="page-aside">
       <form className="knowledge-import" onSubmit={importFile}>
-        <div className="destination-heading"><div><h3>{t('Adicionar fonte')}</h3><p className="muted">{t('Arquivos .txt, .md e .markdown dentro do projeto, até 2 MB.')}</p></div><Upload aria-hidden="true" /></div>
+        <div><h3>{t('Adicionar fonte')}</h3><p className="muted">{t('Arquivos .txt, .md e .markdown dentro do projeto, até 2 MB.')}</p></div>
         <label className="field">{t('Arquivo do projeto')}<input value={path} onChange={event => setPath(event.target.value)} placeholder="docs/guia.md" autoComplete="off" required /></label>
         <p className="project-warning">{t('Trechos encontrados podem ser enviados ao provedor de IA quando um agente usar a ferramenta de busca. Indexe somente fontes que você pode compartilhar com o backend escolhido.')}</p>
         <div className="knowledge-import-actions"><button type="button" className="touch-target secondary-button" onClick={() => void chooseFile()} disabled={!!pending}>{t('Escolher arquivo')}</button><button type="submit" className="touch-target primary-button" disabled={!!pending || !path.trim()}><Upload aria-hidden="true" />{pending === 'import' ? t('Indexando…') : t('Indexar arquivo')}</button></div>
       </form>
       <section className="knowledge-embedding" aria-labelledby="knowledge-embedding-title">
-        <div className="destination-heading"><div><h3 id="knowledge-embedding-title">{t('Embeddings locais')}</h3><p className="muted">{t('Escolha um servidor e modelo já disponíveis nesta máquina.')}</p></div></div>
+        <div><h3 id="knowledge-embedding-title">{t('Embeddings locais')}</h3><p className="muted">{t('Escolha um servidor e modelo já disponíveis nesta máquina.')}</p></div>
         <form className="knowledge-embedding-form" onSubmit={saveEmbeddingProfile}>
           <IonPicker id="knowledge-server" label={t('Servidor local')} value={embeddingKind} disabled={!!pending}
             onChange={next => { const kind = next as 'ollama' | 'lm_studio'; setEmbeddingURL(current => current === localDefaults[embeddingKind] ? localDefaults[kind] : current); setEmbeddingKind(kind) }}
@@ -256,18 +280,8 @@ export function KnowledgePage({ backend, workspaceId, onProjects }: Props) {
         {profileError && <div className="inline-error" role="alert"><p>{t('Não foi possível carregar o perfil local.')}</p><button type="button" className="touch-target secondary-button" onClick={() => void refreshProfile()}>{t('Tentar novamente')}</button></div>}
         {embeddingProfile?.configured && <div className="knowledge-vector-progress"><div><p role="status">{t('{indexed} de {total} trechos com vetores', { indexed: embeddingProfile.progress.indexed, total: embeddingProfile.progress.total })}</p><p className="muted">{t('Destino ativo:')} <code>{activeTarget}</code> · {t('modelo')} <code>{embeddingProfile.model}</code></p>{embeddingProfile.progress.dimension > 0 && <p className="muted">{t('{count} dimensões', { count: embeddingProfile.progress.dimension })}</p>}{!profileDraftMatches && <p className="project-warning">{t('Salve as alterações do perfil antes de indexar novos trechos.')}</p>}{profileConflict && <p className="project-warning">{t('O perfil mudou em outra janela. Atualize e confirme o destino ativo.')}</p>}{pending === 'vectors-all' && <p className="muted">{t('A parada aguarda o lote atual, limitado a 30 segundos.')}</p>}</div><div className="knowledge-vector-actions"><button type="button" className="touch-target secondary-button" onClick={() => void refreshProfile()} disabled={!!pending || profileLoading}>{t('Atualizar perfil')}</button>{embeddingProfile.progress.indexed < embeddingProfile.progress.total && <><button type="button" className="touch-target secondary-button" onClick={() => void indexVectors(false)} disabled={!!pending || !profileDraftMatches || profileLoading || profileError || profileConflict}>{pending === 'vectors' ? t('Indexando lote…') : t('Indexar próximo lote')}</button>{pending === 'vectors-all' ? <button type="button" className="touch-target primary-button" onClick={() => { stopAfterBatch.current = true; setStopRequested(true) }} disabled={stopRequested}>{stopRequested ? t('Parando após este lote…') : t('Parar após este lote')}</button> : <button type="button" className="touch-target primary-button" onClick={() => void indexVectors(true)} disabled={!!pending || !profileDraftMatches || profileLoading || profileError || profileConflict}>{t('Indexar todos os trechos')}</button>}</>}</div></div>}
       </section>
-      {state === 'loading' && <p className="muted" role="status">{t('Carregando biblioteca…')}</p>}
-      {state === 'error' && <div className="inline-error" role="alert"><p>{t('Não foi possível carregar a biblioteca.')}</p><button type="button" className="touch-target secondary-button" onClick={() => void refresh()}>{t('Tentar novamente')}</button></div>}
-      {state === 'ready' && <div className="knowledge-layout">
-        <section className="knowledge-library" aria-labelledby="knowledge-library-title"><div className="destination-heading"><div><h3 id="knowledge-library-title">{t('Biblioteca')}</h3><p className="muted">{items.length} {items.length === 1 ? t('documento') : t('documentos')} {t('indexados')}</p></div><button type="button" className="touch-target secondary-button" onClick={() => void refresh()} disabled={!!pending} aria-label={t('Atualizar biblioteca')}><RefreshCw aria-hidden="true" />{t('Atualizar')}</button></div>
-          {items.length === 0 ? <div className="catalog-empty"><FileText aria-hidden="true" /><strong>{t('Nenhum documento indexado')}</strong><span className="muted">{t('Escolha um arquivo do projeto para começar.')}</span></div> : <ul className="knowledge-documents">{items.map(item => <li key={item.id} aria-label={t('Documento {path}', { path: item.path })} className="knowledge-document"><div className="knowledge-document-title"><FileText aria-hidden="true" /><strong>{item.path}</strong></div><dl className="knowledge-metadata"><div><dt>{t('Fonte modificada')}</dt><dd>{formatDate(item.sourceModifiedAt)}</dd></div><div><dt>{t('Indexado')}</dt><dd>{formatDate(item.indexedAt)}</dd></div><div><dt>{t('Trechos')}</dt><dd>{item.chunkCount}</dd></div><div><dt>{t('Tamanho')}</dt><dd>{item.sourceSize.toLocaleString(localeTag())} {t('bytes')}</dd></div></dl><div className="knowledge-document-actions"><button type="button" className="touch-target secondary-button" onClick={() => void reindex(item)} disabled={!!pending} aria-label={t('Reindexar {path}', { path: item.path })}><RefreshCw aria-hidden="true" />{t('Reindexar')}</button><button type="button" className="touch-target secondary-button" onClick={() => void remove(item)} disabled={!!pending} aria-label={t('Remover {path} do índice', { path: item.path })}><Trash2 aria-hidden="true" />{t('Remover do índice')}</button></div></li>)}</ul>}
-        </section>
-        <section className="knowledge-search" aria-labelledby="knowledge-search-title"><div className="destination-heading"><div><h3 id="knowledge-search-title">{t('Buscar nos documentos')}</h3><p className="muted">{embeddingProfile?.progress.indexed ? t('Termos e vetores do modelo local configurado.') : t('Busca textual por termos. Vetores locais são opcionais.')}</p></div><FileSearch aria-hidden="true" /></div><form className="knowledge-search-form" onSubmit={search}><label className="field">{t('Buscar no conhecimento')}<input value={query} onChange={event => setQuery(event.target.value)} placeholder={t('Termo ou expressão')} maxLength={256} required /></label><IonPicker id="knowledge-document" label={t('Documento')} value={documentId} onChange={setDocumentId} searchable options={[{ value: '', label: t('Todos os documentos') }, ...items.map(item => ({ value: item.id, label: item.path }))]} /><button type="submit" className="touch-target primary-button" disabled={!!pending || !query.trim() || items.length === 0}><Search aria-hidden="true" />{t('Buscar')}</button></form>
-          {searchState === 'loading' && <p role="status" className="muted">{t('Buscando trechos…')}</p>}
-          {searchState === 'ready' && <p className="knowledge-search-mode" role="status">{searchModeNames()[searchMode]}</p>}
-          {searchState === 'ready' && (hits.length === 0 ? <p className="muted knowledge-no-results">{t('Nenhum trecho encontrado para esta busca.')}</p> : <ol className="knowledge-results">{hits.map((hit, index) => <li key={`${hit.documentId}-${hit.lineStart}-${index}`} aria-label={t('Resultado em {path} linha {line}', { path: hit.path, line: hit.lineStart })}><div className="knowledge-result-source"><FileText aria-hidden="true" /><strong>{hit.path} · {t('linha')} {hit.lineStart}</strong></div><p className="knowledge-snippet">{hit.snippet}</p><p className="muted knowledge-result-time">{t('Fonte modificada {date}', { date: formatDate(hit.sourceModifiedAt) })} · {t('indexada {date}', { date: formatDate(hit.indexedAt) })}</p></li>)}</ol>)}
-        </section>
-      </div>}
+      </aside>
+      </div>
     </>}
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="form-success" role="status">{notice}</p>}

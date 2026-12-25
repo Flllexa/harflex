@@ -242,19 +242,19 @@ export function PipelineQALab({ backend, backends, run, workspaceId, roleDefault
     {!report && !running && backends.some(eligible) && <div className="qa-lab-empty">
       <FlaskConical aria-hidden="true" />
       <p>{t('Quando você rodar, o QA descobre os comandos do projeto, executa as verificações e traz um relatório com falhas e melhorias.')}</p>
-      <button type="button" className="touch-target primary-button" onClick={() => void start()} disabled={pending || !canRun}><Play aria-hidden="true" />{pending ? t('Iniciando…') : t('Rodar QA')}</button>
+      <button type="button" className="touch-target primary-button advance-button" onClick={() => void start()} disabled={pending || !canRun}><Play aria-hidden="true" />{pending ? t('Iniciando…') : t('Rodar QA')}</button>
     </div>}
 
     {resumable && !running && backends.some(eligible) && <div className="qa-lab-rerun" role="status">
       <RefreshCw aria-hidden="true" />
       <p><strong>{t('As correções pararam no meio.')}</strong> {t('As falhas do QA já voltaram para o Code, mas a rodada do Coder não começou. Continue de onde parou.')}</p>
-      <button type="button" className="touch-target primary-button" onClick={() => void resume()} disabled={pending || !canResume}><Wrench aria-hidden="true" />{pending ? t('Retomando…') : t('Continuar as correções')}</button>
+      <button type="button" className="touch-target primary-button advance-button" onClick={() => void resume()} disabled={pending || !canResume}><Wrench aria-hidden="true" />{pending ? t('Retomando…') : t('Continuar as correções')}</button>
     </div>}
 
     {stale && !running && backends.some(eligible) && <div className="qa-lab-rerun" role="status">
       <RefreshCw aria-hidden="true" />
       <p><strong>{t('O Code mudou depois deste relatório.')}</strong> {t('Rode o QA de novo para testar a versão nova; o relatório abaixo é da rodada anterior.')}</p>
-      <button type="button" className="touch-target primary-button" onClick={() => void start()} disabled={pending || !canRun}><Play aria-hidden="true" />{pending ? t('Iniciando…') : t('Rodar QA de novo')}</button>
+      <button type="button" className="touch-target primary-button advance-button" onClick={() => void start()} disabled={pending || !canRun}><Play aria-hidden="true" />{pending ? t('Iniciando…') : t('Rodar QA de novo')}</button>
     </div>}
 
     {report && !testing && <>
@@ -299,8 +299,8 @@ export function PipelineQALab({ backend, backends, run, workspaceId, roleDefault
       {waiting && <div className="qa-lab-decide">
         <label className="field">{t('Algo mais para corrigir (opcional)')}<textarea value={note} onChange={event => setNote(event.target.value)} rows={2} maxLength={4000} placeholder={t('Ex.: deixe a mensagem de erro mais clara')} disabled={running || pending} /></label>
         <div className="pipeline-actions">
-          <button type="button" className={`touch-target ${report.passed ? 'secondary-button' : 'primary-button'}`} onClick={() => void fix()} disabled={pending || !canFix}><Wrench aria-hidden="true" />{chosenCount ? t('Corrigir os selecionados ({count})', { count: chosenCount }) : t('Corrigir os selecionados')}</button>
-          {report.passed && <button type="button" className="touch-target primary-button" onClick={() => void approve()} disabled={pending || !canApprove}><Check aria-hidden="true" />{t('Aprovar QA e seguir para PRs')}</button>}
+          <button type="button" className={`touch-target ${report.passed ? 'secondary-button' : 'primary-button advance-button'}`} onClick={() => void fix()} disabled={pending || !canFix}><Wrench aria-hidden="true" />{chosenCount ? t('Corrigir os selecionados ({count})', { count: chosenCount }) : t('Corrigir os selecionados')}</button>
+          {report.passed && <button type="button" className="touch-target primary-button advance-button" onClick={() => void approve()} disabled={pending || !canApprove}><Check aria-hidden="true" />{t('Aprovar QA e seguir para PRs')}</button>}
         </div>
         {chosenCount === 0 && <p className="muted qa-lab-hint" role="status">{t('Marque as falhas ou melhorias que quer corrigir, ou escreva o que mudar.')}</p>}
         {chosenCount > 0 && (!codeRole.selection || !qaRole.selection) && <p className="muted qa-lab-hint" role="status">{t('Confirmando os modelos de quem corrige e de quem testa…')}</p>}

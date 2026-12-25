@@ -89,7 +89,7 @@ export function PipelineExecutionReview({ backend, run, stage, onPipelineChange,
       {currentReviewReady && <>
         <label className="field pipeline-review-feedback">{t('Feedback para revisão')}<textarea value={feedback} onChange={event => { setFeedback(event.target.value); intent.current = undefined }} rows={3} maxLength={8192} placeholder={t('Descreva o que deve mudar em {stage}.', { stage: stageLabel[stage] })} disabled={pending} /></label>
         <div className="pipeline-actions">
-          {canApprove && <button type="button" className="touch-target primary-button" onClick={() => void decide('approve')} disabled={pending}>{pending ? t('Registrando decisão…') : stage === 'code' ? t('Aprovar Code e iniciar QA') : t('Aprovar QA e seguir para os PRs')}</button>}
+          {canApprove && <button type="button" className="touch-target primary-button advance-button" onClick={() => void decide('approve')} disabled={pending}>{pending ? t('Registrando decisão…') : stage === 'code' ? t('Aprovar Code e iniciar QA') : t('Aprovar QA e seguir para os PRs')}</button>}
           <button type="button" className="touch-target secondary-button" onClick={() => void decide('request_revision')} disabled={pending || !feedback.trim()}>{pending ? t('Registrando decisão…') : t('Pedir revisão do {stage}', { stage: stageLabel[stage] })}</button>
         </div>
       </>}

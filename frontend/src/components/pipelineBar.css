@@ -5,7 +5,8 @@
 .pipeline-heading { min-width: 0; }
 .pipeline-heading h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; }
 .pipeline-heading p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
-.pipeline-now { align-self: center; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.pipeline-bar-actions { display: flex; align-items: center; gap: var(--space-1); }
+.pipeline-now { grid-column: 1 / -1; margin-top: -4px; padding-inline: 12px; color: var(--muted); font-size: 12px; white-space: nowrap; }
 .pipeline-line { grid-column: 1 / -1; display: flex; min-width: 0; margin: 0; padding: 22px 0 0; list-style: none; }
 .pipeline-line li { position: relative; flex: 1 1 0; min-width: 0; padding: 4px 0; background: var(--surface-1); }
 .pipeline-line li[aria-current] { flex-grow: 1.5; }

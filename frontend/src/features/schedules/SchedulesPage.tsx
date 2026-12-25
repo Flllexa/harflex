@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { CreateToggle, useCreateForm } from '../../components/CreateForm'
-import { CalendarClock, CirclePause, FolderOpen, Play, RefreshCw } from 'lucide-react'
+import { CalendarClock, FolderOpen, Play, RefreshCw } from 'lucide-react'
 import { IonPicker } from '../../components/IonPicker'
 import { errorMessage, type Backend, type BackendOption, type Schedule, type ScheduleInput, type ScheduleJob, type Workflow } from '../../lib/backend'
 import { localeTag, t, useT } from '../../i18n'
@@ -22,6 +22,11 @@ function failureLabels(): Record<string, string> {
 
 function formatInstant(value: string, timezone: string) {
   return new Intl.DateTimeFormat(localeTag(), { timeZone: timezone, dateStyle: 'short', timeStyle: 'short' }).format(new Date(value))
+}
+
+/** The day of the next run, as people say it: "sex., 14/10". */
+function formatDay(value: string, timezone: string) {
+  return new Intl.DateTimeFormat(localeTag(), { timeZone: timezone, weekday: 'short', day: '2-digit', month: '2-digit' }).format(new Date(value))
 }
 
 export function SchedulesPage({ backend, backends, workspaceId, onProjects, onSettings, onWorkflows, onOpenSession }: Props) {
@@ -84,10 +89,11 @@ export function SchedulesPage({ backend, backends, workspaceId, onProjects, onSe
   }
 
   return <div className="schedules-page">
-    <div className="destination-heading"><div><h2>{t('Agendamentos')}</h2><p className="muted">{t('Trabalho recorrente ou único, registrado no histórico local.')}</p></div>{workspaceId && <div className="pipeline-actions">{createForm.collapsible && <CreateToggle open={createForm.open} onToggle={() => { if (createForm.open) reset(); createForm.setOpen(!createForm.open) }} label={t('Novo agendamento')} />}<button type="button" className="touch-target secondary-button" onClick={() => void refresh(true)} disabled={state === 'loading'}><RefreshCw aria-hidden="true" />{t('Atualizar')}</button></div>}</div>
+    <div className="destination-heading"><div><h2>{t('Agendamentos')}</h2><p className="muted">{t('Trabalho recorrente ou único, registrado no histórico local.')}</p></div>{workspaceId && <div className="page-actions"><button type="button" className="touch-target secondary-button" onClick={() => void refresh(true)} disabled={state === 'loading'}><RefreshCw aria-hidden="true" />{t('Atualizar')}</button>{createForm.collapsible && <CreateToggle open={createForm.open} onToggle={() => { if (createForm.open) reset(); createForm.setOpen(!createForm.open) }} label={t('Novo agendamento')} />}</div>}</div>
     <p className="schedule-runtime-note"><CalendarClock aria-hidden="true" />{t('Os agendamentos executam somente com o aplicativo aberto.')}</p>
     {!workspaceId ? <div className="catalog-empty"><FolderOpen aria-hidden="true" /><strong>{t('Abra um projeto para agendar trabalho')}</strong><span className="muted">{t('Agendamentos e jobs ficam vinculados à pasta local.')}</span><button type="button" className="touch-target primary-button" onClick={onProjects}>{t('Abrir projetos')}</button></div> : <>
-      {createForm.open && <form className="schedule-editor" onSubmit={save} aria-label={t('Editor de agendamento')}>
+      <div className={`page-split${createForm.open ? ' has-inspector' : ''}`}>
+      {createForm.open && <form ref={createForm.ref} className="page-inspector schedule-editor" onSubmit={save} aria-label={t('Editor de agendamento')}>
         <div className="destination-heading"><div><h3>{editing ? t('Editar agendamento') : t('Novo agendamento')}</h3><p className="muted">{t('O fuso e o horário local determinam o próximo disparo.')}</p></div></div>
         <div className="schedule-form-grid">
           <label className="field">{t('Nome do agendamento')}<input value={form.name} onChange={event => setField('name', event.target.value)} maxLength={200} required /></label>
@@ -115,33 +121,48 @@ export function SchedulesPage({ backend, backends, workspaceId, onProjects, onSe
         {form.targetKind === 'workflow' && workflows.length === 0 && <div className="schedule-inline-note"><span>{t('Nenhum workflow salvo.')}</span><button type="button" className="touch-target secondary-button" onClick={onWorkflows}>{t('Criar workflow')}</button></div>}
         {!backends.some(item => item.available) && <div className="schedule-inline-note"><span>{t('Nenhum backend disponível.')}</span><button type="button" className="touch-target secondary-button" onClick={onSettings}>{t('Configurar provedor')}</button></div>}
         {backendOption?.kind === 'cli' && <label className="schedule-cli-consent"><input type="checkbox" checked={form.allowCli} onChange={event => setField('allowCli', event.target.checked)} /><span>{t('Entendo que o CLI executa com a autoridade do próprio processo; a política de ferramentas do Harflex não controla suas ações internas.')}</span></label>}
-        <div className="schedule-actions">{editing && <button type="button" className="touch-target secondary-button" onClick={reset}>{t('Cancelar edição')}</button>}<button type="submit" className="touch-target primary-button" disabled={pending || !form.name.trim() || !selectedBackend || (form.targetKind === 'prompt' ? !form.prompt.trim() : !form.workflowId) || (form.frequency === 'once' && !form.localDate) || (backendOption?.kind === 'cli' && !form.allowCli)}>{t('Salvar agendamento')}</button></div>
+        <div className="schedule-actions">{editing && <button type="button" className="touch-target text-button" onClick={reset}>{t('Cancelar edição')}</button>}<button type="submit" className="touch-target primary-button" disabled={pending || !form.name.trim() || !selectedBackend || (form.targetKind === 'prompt' ? !form.prompt.trim() : !form.workflowId) || (form.frequency === 'once' && !form.localDate) || (backendOption?.kind === 'cli' && !form.allowCli)}>{t('Salvar agendamento')}</button></div>
       </form>}
+      <div className="page-main">
       {state === 'loading' && <p role="status" className="muted">{t('Carregando agendamentos…')}</p>}
       {state === 'error' && <div className="inline-error" role="alert"><p>{t('Não foi possível carregar os agendamentos.')}</p><button type="button" className="touch-target secondary-button" onClick={() => void refresh(true)}>{t('Tentar novamente')}</button></div>}
       {state === 'ready' && <>
-        <section className="schedule-catalog" aria-labelledby="schedule-catalog-title"><div><h3 id="schedule-catalog-title">{t('Agendados')}</h3><p className="muted">{t('Pausar impede próximos disparos; jobs ativos podem ser cancelados no histórico.')}</p></div>{items.length === 0 ? <div className="catalog-empty"><CalendarClock aria-hidden="true" /><strong>{t('Nenhum agendamento salvo')}</strong><span className="muted">{t('Configure o primeiro trabalho acima.')}</span></div> : <ul className="schedule-list">{items.map(item => {
+        <section className="schedule-catalog" aria-labelledby="schedule-catalog-title"><div><h3 id="schedule-catalog-title">{t('Agendados')}</h3><p className="muted">{t('Pausar impede próximos disparos; jobs ativos podem ser cancelados no histórico.')}</p></div>{items.length === 0 ? <div className="catalog-empty"><CalendarClock aria-hidden="true" /><strong>{t('Nenhum agendamento salvo')}</strong><span className="muted">{t('Configure o primeiro trabalho no formulário.')}</span></div> : <ul className="page-rows schedule-list">{items.map(item => {
           const scheduledJob = jobs.find(job => job.scheduleId === item.id && job.trigger === 'scheduled')
           const endedOnce = item.frequency === 'once' && !item.enabled && scheduledJob
-          return <li key={item.id}><div className="schedule-summary"><strong>{item.name}</strong>{item.workspaceId !== workspaceId && item.workspacePath && <span className="muted schedule-project">{t('Roda em {project}', { project: item.workspacePath.split(/[\\/]/).filter(Boolean).pop() ?? item.workspacePath })}</span>}<span className="muted">{item.targetKind === 'workflow' ? t('Workflow · {name}', { name: workflows.find(workflow => workflow.id === item.workflowId)?.name ?? t('definição indisponível') }) : t('Prompt')} · {item.frequency === 'daily' ? t('diário') : t('uma vez')} · {item.timezone}</span><span className="muted">{item.nextRunAt ? t('Próximo disparo: {date}', { date: formatInstant(item.nextRunAt, item.timezone) }) : endedOnce ? t('Execução única encerrada') : t('Sem próximo disparo')}</span></div><span className={`status-chip${item.enabled ? ' status-ready' : ' status-unavailable'}`}>{item.enabled ? t('Ativo') : endedOnce ? t('Encerrado') : t('Pausado')}</span><div className="schedule-item-actions"><button type="button" className="touch-target secondary-button" onClick={() => edit(item)} disabled={pending} aria-label={t('Editar {name}', { name: item.name })}>{t('Editar')}</button>{!endedOnce && <button type="button" className="touch-target secondary-button" onClick={() => void action(() => backend.setSchedulePaused(item.id, item.enabled, item.revision), item.enabled ? t('Agendamento pausado.') : t('Agendamento retomado.'))} disabled={pending} aria-label={`${item.enabled ? t('Pausar') : t('Retomar')} ${item.name}`}>{item.enabled ? <CirclePause aria-hidden="true" /> : <Play aria-hidden="true" />}{item.enabled ? t('Pausar') : t('Retomar')}</button>}<button type="button" className="touch-target primary-button" onClick={() => void action(() => backend.runScheduleNow(item.id), t('Job enfileirado para execução local.'))} disabled={pending} aria-label={t('Executar agora {name}', { name: item.name })}><Play aria-hidden="true" />{t('Executar agora')}</button></div></li>
+          const toggle = () => void action(() => backend.setSchedulePaused(item.id, item.enabled, item.revision), item.enabled ? t('Agendamento pausado.') : t('Agendamento retomado.'))
+          return <li key={item.id} className={item.enabled ? undefined : 'is-paused'}>
+            <div className="schedule-when"><strong>{item.localTime}</strong><span className="muted">{item.nextRunAt ? formatDay(item.nextRunAt, item.timezone) : endedOnce ? t('encerrado') : t('pausado')}</span></div>
+            <div className="schedule-summary"><strong>{item.name}</strong>
+              {item.workspaceId !== workspaceId && item.workspacePath && <span className="muted schedule-project">{t('Roda em {project}', { project: item.workspacePath.split(/[\\/]/).filter(Boolean).pop() ?? item.workspacePath })}</span>}
+              <span className="muted">{item.targetKind === 'workflow' ? t('Workflow · {name}', { name: workflows.find(workflow => workflow.id === item.workflowId)?.name ?? t('definição indisponível') }) : t('Prompt')} · {item.frequency === 'daily' ? t('diário') : t('uma vez')} · {item.timezone}</span>
+              <span className="muted">{item.nextRunAt ? t('Próximo disparo: {date}', { date: formatInstant(item.nextRunAt, item.timezone) }) : endedOnce ? t('Execução única encerrada') : t('Sem próximo disparo')}</span></div>
+            <div className="schedule-item-actions">
+              <button type="button" className="touch-target icon-button" onClick={() => void action(() => backend.runScheduleNow(item.id), t('Job enfileirado para execução local.'))} disabled={pending} aria-label={t('Executar agora {name}', { name: item.name })} title={t('Executar agora')}><Play aria-hidden="true" /></button>
+              <button type="button" className="touch-target text-button" onClick={() => edit(item)} disabled={pending} aria-label={t('Editar {name}', { name: item.name })}>{t('Editar')}</button>
+              {endedOnce ? <span className="status-chip">{t('Encerrado')}</span> : <button type="button" role="switch" className="switch" aria-checked={item.enabled} onClick={toggle} disabled={pending} aria-label={t('Agendamento {name} ativo', { name: item.name })} title={item.enabled ? t('Ativo · clique para pausar') : t('Pausado · clique para retomar')} />}
+            </div>
+          </li>
         })}</ul>}</section>
         <section className="schedule-history" aria-labelledby="schedule-history-title">
           <h3 id="schedule-history-title">{t('Histórico de jobs (até 200 recentes)')}</h3>
-          {jobs.length === 0 ? <p className="muted">{t('Nenhum job registrado.')}</p> : <ul>{jobs.map(job => <li key={job.id}>
+          {jobs.length === 0 ? <p className="muted">{t('Nenhum job registrado.')}</p> : <ul className="page-rows">{jobs.map(job => <li key={job.id}>
             <div className="schedule-summary">
               <strong>{byId.get(job.scheduleId)?.name ?? t('Agendamento salvo')}</strong>
               <span className="muted">{job.trigger === 'manual' ? t('Manual') : t('Automático')} · <time dateTime={job.dueAt}>{formatInstant(job.dueAt, byId.get(job.scheduleId)?.timezone ?? localTimezone)}</time></span>
               {job.errorCode && <span className="schedule-job-error">{failureLabels()[job.errorCode] ?? t('A execução não foi concluída. Confira a sessão vinculada.')}</span>}
               {job.status === 'running' && job.sessionId && <SessionRunProgress key={job.sessionId} backend={backend} sessionId={job.sessionId} />}
             </div>
-            <span className={`status-chip${job.status === 'completed' ? ' status-ready' : ['failed', 'interrupted'].includes(job.status) ? ' status-unavailable' : ''}`}>{jobLabels()[job.status]}</span>
+            <span className={`status-chip${job.status === 'completed' ? ' status-ready' : ['failed', 'interrupted'].includes(job.status) ? ' status-failed' : ['waiting_user', 'cancel_requested'].includes(job.status) ? ' status-unavailable' : ''}`}>{jobLabels()[job.status]}</span>
             <div className="schedule-item-actions">
-              {job.sessionId && <button type="button" className="touch-target secondary-button" onClick={() => void openSession(job.sessionId)}>{t('Abrir sessão')}</button>}
+              {job.sessionId && <button type="button" className="touch-target text-button" onClick={() => void openSession(job.sessionId)}>{t('Abrir sessão')}</button>}
               {['queued', 'running', 'waiting_user', 'cancel_requested'].includes(job.status) && <button type="button" className="touch-target secondary-button" onClick={() => void action(() => backend.cancelScheduleJob(job.id), result => result.status === 'cancel_requested' ? t('Cancelamento solicitado; aguardando confirmação.') : result.status === 'cancelled' ? t('Job cancelado.') : t('Job já {status}.', { status: jobLabels()[result.status].toLowerCase() }))} disabled={pending}>{job.status === 'cancel_requested' ? t('Tentar cancelar') : t('Cancelar job')}</button>}
             </div>
           </li>)}</ul>}
         </section>
       </>}
+      </div>
+      </div>
     </>}
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="form-success" role="status">{notice}</p>}

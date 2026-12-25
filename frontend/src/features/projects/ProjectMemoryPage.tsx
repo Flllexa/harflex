@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Boxes, Brain, FolderGit2, Layers, Pencil, RefreshCw, Server, Wrench } from 'lucide-react'
+import { Brain, FolderGit2, Layers, Lock, Pencil, RefreshCw, Server, Wrench } from 'lucide-react'
 import type { Backend } from '../../lib/backend'
 import { localeTag, useT } from '../../i18n'
 import { DesignMarkdown } from '../pipelines/PipelineDesignDocument'
@@ -37,6 +37,22 @@ export function itemName(item: string): string {
   return cut.replace(/\*\*/g, '').trim()
 }
 
+/** What a list item says about its name: the text after the first separator, or nothing when the item is just a name. */
+export function itemDetail(item: string): string {
+  const match = /^(?:`[^`]+`|\*\*[^*]+\*\*|.+?)(?:\s[—–-]\s|:\s)(.+)$/s.exec(item)
+  return match ? match[1].trim() : ''
+}
+
+/** A longer section starts closed. */
+const openUpTo = 12
+
+/** A section made only of "name: description" items reads as a table of terms; anything else keeps its own Markdown. */
+function SectionBody({ section }: { section: MemorySection }) {
+  const lines = section.body.split('\n').filter(line => line.trim())
+  if (section.items.length === 0 || lines.length !== section.items.length || section.items.some(item => !itemDetail(item))) return <DesignMarkdown content={section.body} />
+  return <dl className="memory-terms">{section.items.map(item => <div key={item}><dt>{itemName(item)}</dt><dd><DesignMarkdown content={itemDetail(item)} /></dd></div>)}</dl>
+}
+
 // The titles are the headings the AI writes in the memory, so they stay in Portuguese; only the labels on screen are translated.
 const tiles = [
   { title: 'Tecnologias', Icon: Wrench },
@@ -56,7 +72,11 @@ export function ProjectMemoryPage({ backend, workspaceId, projectName, onProject
   const sections = memory?.content ? memorySections(memory.content) : []
   const find = (title: string) => sections.find(section => section.title.toLowerCase().startsWith(title.toLowerCase()))
   const overview = find('Visão geral')
-  const chips = (title: string) => (find(title)?.items ?? []).map(itemName).filter(name => name && name.length <= 48)
+  // Names at a glance for the sections long enough to start closed.
+  const chips = (title: string) => {
+    const items = find(title)?.items ?? []
+    return items.length > openUpTo ? items.map(itemName).filter(name => name && name.length <= 48) : []
+  }
   const reading = memory?.status === 'reading'
 
   return <div className="memory-page">
@@ -84,7 +104,9 @@ export function ProjectMemoryPage({ backend, workspaceId, projectName, onProject
         })}
       </ul>
 
-      {overview && <section className="memory-overview" aria-labelledby="memory-overview-title"><h3 id="memory-overview-title"><Boxes aria-hidden="true" />{t('Visão geral')}</h3><DesignMarkdown content={overview.body} /></section>}
+      <div className={`memory-layout${memory.sources.length > 0 ? ' has-sources' : ''}`}>
+      <div className="memory-main">
+      {overview && <section className="memory-overview" aria-labelledby="memory-overview-title"><h3 id="memory-overview-title">{t('Visão geral')}</h3><DesignMarkdown content={overview.body} /></section>}
 
       {(chips('Domínios').length > 0 || chips('Repositórios').length > 0) && <div className="memory-chip-groups">
         {chips('Domínios').length > 0 && <div><span className="memory-chip-label">{t('Domínios')}</span><ul className="memory-chips">{chips('Domínios').map(name => <li key={name}>{name}</li>)}</ul></div>}
@@ -92,14 +114,17 @@ export function ProjectMemoryPage({ backend, workspaceId, projectName, onProject
       </div>}
 
       <div className="memory-sections">
-        {sections.filter(section => section !== overview).map(section => <details key={section.title} id={sectionId(section.title)} className="memory-section" open={section.items.length <= 12}>
+        {sections.filter(section => section !== overview).map(section => <details key={section.title} id={sectionId(section.title)} className="memory-section" open={section.items.length <= openUpTo}>
           <summary><strong>{section.title}</strong>{section.items.length > 0 && <span className="muted">{section.items.length}</span>}</summary>
-          <DesignMarkdown content={section.body} />
+          <SectionBody section={section} />
         </details>)}
       </div>
 
-      {memory.sources.length > 0 && <details className="memory-section"><summary><strong>{t('Arquivos lidos')}</strong><span className="muted">{memory.sources.length}</span></summary>
-        <ul className="memory-sources mono">{memory.sources.map(source => <li key={source}>{source}</li>)}</ul></details>}
+      </div>
+      {memory.sources.length > 0 && <aside className="memory-aside"><details open><summary><strong>{t('Arquivos lidos')}</strong><span className="muted">{memory.sources.length}</span></summary>
+        <ul className="memory-sources mono">{memory.sources.map(source => <li key={source}>{source}</li>)}</ul></details>
+        <p className="memory-safe"><Lock aria-hidden="true" />{t('Segredos como .env, chaves e certificados nunca são lidos.')}</p></aside>}
+      </div>
     </>}
 
     {editing && memory && <ProjectMemoryDialog backend={backend} memory={memory} name={projectLabel} editing onClose={() => setEditing(false)} onSaved={value => { setMemory(value); setEditing(false) }} />}

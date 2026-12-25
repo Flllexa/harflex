@@ -64,8 +64,8 @@ export function ProjectMemoryLine({ backend, workspaceId, name }: { backend: Bac
     {memory?.status === 'ready' && memory.errorCode && <span className="muted">{t('A última leitura falhou; a memória anterior foi mantida.')}</span>}
     {error && <span className="form-error" role="alert">{error}</span>}
     <div className="project-memory-actions">
-      {memory?.status === 'ready' && <button type="button" className="touch-target secondary-button" onClick={() => setViewing(true)} aria-label={t('Ver a memória de {name}', { name })}>{t('Ver memória')}</button>}
-      {memory && !reading && <button type="button" className="touch-target secondary-button" onClick={() => void read()} aria-label={memory.status === 'ready' ? t('Ler de novo {name} com a IA', { name }) : t('Ler o projeto {name} com a IA', { name })}>
+      {memory?.status === 'ready' && <button type="button" className="touch-target text-button" onClick={() => setViewing(true)} aria-label={t('Ver a memória de {name}', { name })}>{t('Ver memória')}</button>}
+      {memory && !reading && <button type="button" className="touch-target text-button" onClick={() => void read()} aria-label={memory.status === 'ready' ? t('Ler de novo {name} com a IA', { name }) : t('Ler o projeto {name} com a IA', { name })}>
         <RefreshCw aria-hidden="true" />{memory.status === 'ready' ? t('Ler de novo') : t('Ler o projeto com a IA')}</button>}
     </div>
     {viewing && memory && <ProjectMemoryDialog backend={backend} memory={memory} name={name} onClose={() => setViewing(false)} onSaved={setMemory} />}
@@ -88,8 +88,7 @@ export function ProjectMemoryDialog({ backend, memory, name, editing = false, on
     finally { setPending(false) }
   }
 
-  return <Modal title={t('Memória de {name}', { name })} titleId="project-memory-title" initialFocus={close} onClose={() => { if (!pending) onClose() }}>
-    <p className="muted dialog-copy">{t('É o que a IA usa como contexto ao escrever Discovery, SPEC e Plan neste projeto. Corrija o que estiver errado: sua versão vale até você pedir uma nova leitura.')}</p>
+  return <Modal title={t('Memória de {name}', { name })} description={t('É o que a IA usa como contexto ao escrever Discovery, SPEC e Plan neste projeto. Corrija o que estiver errado: sua versão vale até você pedir uma nova leitura.')} Icon={Brain} titleId="project-memory-title" initialFocus={close} onClose={() => { if (!pending) onClose() }}>
     {draft === undefined
       ? <div className="project-memory-content"><DesignMarkdown content={memory.content} /></div>
       : <label className="field">{t('Texto da memória')}<textarea value={draft} onChange={event => setDraft(event.target.value)} rows={18} maxLength={65536} disabled={pending} /></label>}

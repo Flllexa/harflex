@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Check, CircleAlert } from 'lucide-react'
 import { t, useT } from '../i18n'
 import type { CoderStatus, Pipeline, PipelineStage, PipelineStageActivity } from '../lib/backend'
@@ -34,7 +34,7 @@ export function stageProgress(stage: PipelineStage, name: string, activity?: Pip
   return undefined
 }
 
-export function PipelineBar({ pipeline: currentPipeline, onViewStage, viewStage, activity, coder, compact = false }: { /** Only the seals, for the conversation's header. */ compact?: boolean; pipeline?: Pipeline; onViewStage?: (stage:PipelineStage) => void; viewStage?:PipelineStage; /** What the current stage's own session is doing. */ activity?: PipelineStageActivity; /** Where the Coder stands, when Code is the stage. */ coder?: CoderStatus }) {
+export function PipelineBar({ pipeline: currentPipeline, onViewStage, viewStage, activity, coder, compact = false, actions }: { /** The page's own buttons, beside the work's name. */ actions?: ReactNode; /** Only the seals, for the conversation's header. */ compact?: boolean; pipeline?: Pipeline; onViewStage?: (stage:PipelineStage) => void; viewStage?:PipelineStage; /** What the current stage's own session is doing. */ activity?: PipelineStageActivity; /** Where the Coder stands, when Code is the stage. */ coder?: CoderStatus }) {
   const t = useT()
   const pipeline = useRef<HTMLElement>(null)
   const stages = useRef<HTMLOListElement>(null)
@@ -77,6 +77,7 @@ export function PipelineBar({ pipeline: currentPipeline, onViewStage, viewStage,
   // status with room, the seal alone without it, except for the current stage. Screen readers get every name either way.
   return <nav ref={pipeline} className={`pipeline${compact ? ' is-compact' : ''}`} aria-label="SDD Pipeline" tabIndex={0}>
     {!compact && <div className="pipeline-heading"><h2 title={currentPipeline?.title}>{currentPipeline?.title ?? t('Nenhum pipeline ativo')}</h2>{currentPipeline?.objective && currentPipeline.objective !== currentPipeline.title && <p title={currentPipeline.objective}>{currentPipeline.objective}</p>}</div>}
+    {!compact && actions && <div className="pipeline-bar-actions">{actions}</div>}
     <ol ref={stages} className="pipeline-line">
       {stageGroups.flatMap(group => group.stages.map((stage, index) => {
         const name = stageNames[stage]

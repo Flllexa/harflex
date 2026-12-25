@@ -116,7 +116,7 @@ export function WorkArea({ selected, workState, compact=false, project = example
       <section id="work-panel" className={`work-panel${panels ? ' has-content' : ''}`} role={compact ? undefined : 'tabpanel'} aria-label={compact ? t('Conversa') : undefined} aria-labelledby={compact ? undefined : `tab-${activeTab}`} tabIndex={0} aria-busy={workState === 'loading'}>
         {panels && workState !== 'loading' ? panels[compact ? 0 : activeTab] : workState === 'loading' ? <div className="empty-state" role="status"><p>{t('Carregando área de trabalho')}</p><div className="loading-line" aria-hidden="true" /></div> : <div className="empty-state"><p>{t(emptyCopy[activeTab])}</p><span className="muted">{activeTab === 0 ? t('O trabalho começa com uma conversa.') : activeTab === 1 ? t('Documentos e evidências aparecerão aqui.') : t('Os dados aparecerão após uma execução.')}</span></div>}
       </section>
-    </> : destinationContent[selected] ?? <section className="destination-failure" role="alert" aria-label={t(selected)}><h2>{t('Falha ao abrir {name}', { name: t(selected) })}</h2><p className="muted">{t('Esta área não foi carregada. Reinicie o aplicativo e tente novamente.')}</p></section>}
+    </> : destinationContent[selected] ? selected === 'Pipelines' ? pipelineContent : <div className="page-frame">{destinationContent[selected]}</div> : <section className="destination-failure" role="alert" aria-label={t(selected)}><h2>{t('Falha ao abrir {name}', { name: t(selected) })}</h2><p className="muted">{t('Esta área não foi carregada. Reinicie o aplicativo e tente novamente.')}</p></section>}
     <footer className="workspace-footer"><span>{t(footer[0])}</span><span>{t(footer[1])}</span></footer>
   </main>
 }
